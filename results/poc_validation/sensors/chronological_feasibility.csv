@@ -1,0 +1,5 @@
+component,test_starts_cycle,missing_train_classes,missing_test_classes
+pump,1765,,
+valve,1765,,
+cooler,1765,,3;20
+accumulator,1765,,

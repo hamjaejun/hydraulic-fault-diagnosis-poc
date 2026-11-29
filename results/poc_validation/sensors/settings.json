@@ -1,0 +1,11 @@
+{
+  "seed": 42,
+  "trees": 100,
+  "sklearn": "1.9.1",
+  "exhaustive_endpoint_seconds": 12,
+  "additional_component_endpoints": [
+    5,
+    60
+  ],
+  "original_fold_match": true
+}

@@ -1,0 +1,23 @@
+{
+  "archive_sha256": "0a49a31af500e40a00d4949020e41c6b41422ae3fc4895aeb0675c0002427719",
+  "samples_per_channel": 556,
+  "data_cycles": {
+    "1": 7311,
+    "2": 7867,
+    "4": 7597,
+    "5": 7977,
+    "6": 3293
+  },
+  "reference_cycles": {
+    "1": 20,
+    "2": 20,
+    "4": 20,
+    "5": 20,
+    "6": 20
+  },
+  "trees": 100,
+  "seeds": [
+    43
+  ],
+  "protocol": "leave one labeled individual out"
+}

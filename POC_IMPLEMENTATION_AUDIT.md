@@ -1,0 +1,29 @@
+# PoC implementation audit
+
+Audited main `168bfb5` and teammate branch `5bfc751`. The local working branch is `research/poc-spatiotemporal`.
+
+## Main
+
+- `train.py` and `multi_component.py` fit independent Dummy, balanced Logistic Regression and balanced Random Forest pipelines for each component. The standard inputs contain nine prefix statistics for each of 17 channels. The Pump sensor-optimization path retrains smaller sensor sets.
+- `generalization_audit.py` defines the five common outer folds for each scheme. Random stratification uses Pump labels. Inferred blocks are runs of identical five-column profiles. Condition groups use the four state labels. `multi_component_benchmark.py` tunes inside outer training and records cycle-level predictions. Its Pump parameter cache assumes matching data, split and protocol. Legacy fixed demo splits can share experiment blocks and conditions.
+- `valve_transient.py` crops by observation time before statistics and uses generic within-window dynamics below 12 s. Its fixed 8–12 s response region was informed by inspection of the same public data. It supports exploratory inference for this rig. A genuinely independent timing test requires new acquisition or a prespecified protocol. PS2 t90 nearly encodes the rig's configured switching-lag grades.
+- The previous Valve reduced-sensor experiment chooses sensors on the outer training split before inner hyperparameter selection. Outer evaluation is isolated, but the inner validation scores see the influence of their labels through sensor selection. This extension uses prespecified circuit sensor sets and a fixed common benchmark protocol.
+- `uncertainty.py` implements Pump probability calibration, Brier scores, reliability bins and selective coverage. Calibration and threshold selection share validation data. Streamlit uses frozen artifacts and identifies historical test results separately. The legacy verification scripts cover model loading, prefix causality, overlap and artifact consistency.
+- All four existing verifiers passed on the preserved local artifacts. The prior benchmarks are retained under their original folders. New metrics and run settings live under `results/poc_extension`.
+
+## Teammate branch
+
+| Source | Reusable idea | Audit finding |
+|---|---|---|
+| `p0_inverse.py` and `p0_cv.py` | Polytropic gas-law inversion from PS1 and temperature correction | The Qeff variant reads FS1 at 30.9–38.9 s. Full-cycle median imputation precedes holdout in downstream scripts. Accuracy against setpoints and regression residuals against setpoints are different from validation against independently measured continuous gas pressure. |
+| `phys.py`, `phys_cv.py` and `feat.py` | Gas-law compliance proxy, interval features, cooler holdout | Late windows and full-cycle temperature cannot support 5 s. The event finder in `feat.py` uses the mean of all cycles including evaluation. Generic VG46 disagrees with documented HLP 32. FS1 flow deficit is an approximation to accumulator exchange. |
+| `physcal.py` and `physcal2.py` | Healthy references for flow/compliance or exponent/flow | Flow, gas exponent and line compliance can compensate for one another. The all-reference diagnostic scores in `physcal.py` reuse the healthy fitting rows. The physically constrained study checks calibration coverage and scores independent target rows. |
+| `fewshot.py` and `twostate_adapter.py` | Healthy offset alignment and labeled target anchors | The two-state adapter consumes both 90 and 130 bar labels and belongs to Few-Shot. The earlier normal-offset comparison changes the scored set with reference count. The new comparisons score identical fault rows. |
+| `phm22.py` | Leave-one-individual-out, reference subtraction and Few-Shot | The reference files provide normal-only input. Verify channel and row alignment. Positive-shot fits use target fault labels. The original metrics are accuracy and recall of classes 5/11. Cutting at 556 samples retains any influence from publisher-side full-cycle normalization. The prefix-standardized sensitivity arm cancels that affine transform. |
+| `level3.py` | Compound-fault holdout and measurement-order control | It uses different block and fold assignments from main. Cycle index is a diagnostic control for collection-order dependence. It is excluded from every production predictor in this extension. |
+
+## Verified physical context
+
+Helwig's dissertation, §4.5 and Fig. 4-9, give the 7.5 L/min nominal primary flow, 0.6 L accumulators, V10 load isolation and the secondary cooling/filtration circuit. The documented working oil is HLP 32. Effective charging flow and gas temperature are unmeasured. TS1 is an oil-temperature proxy. The extension uses the nominal flow prior and reports sensitivity to calibration. It omits viscosity-based predictions pending verified temperature-viscosity data for the actual fluid. Component sensors use a conservative mapping to circuit portions or directly measured motor quantities, with full-sensor baselines run on the same fold. [Helwig dissertation](https://scidok.sulb.uni-saarland.de/bitstream/20.500.11880/27392/1/Diss_Helwig.pdf)
+
+The public UCI release represents one rig. Its four labels are configured conditions and Stable Flag denotes possible failure to reach stationary conditions. CE, CP and SE are supplied derived channels. The release does not specify their exact online signal processing or lag. The measured-only sensitivity arm and CNN omit these channels. Source/target domain evidence from PHM 2022 covers different rock-drill individuals and uses a separate 11-class task. Validation across genuine topology changes and continuous physical truth requires additional measurement campaigns. [UCI dataset](https://doi.org/10.24432/C5CW21) · [PHM 2022 challenge](https://data.phmsociety.org/2022-phm-conference-data-challenge/)
