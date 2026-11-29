@@ -1,0 +1,18 @@
+sensor,sampling_hz,quantity,unit,group,derived,location
+PS1,100,Pressure,bar,pressure,False,Main pressure line at accumulator manifold and upstream of V10
+PS2,100,Pressure,bar,pressure,False,Main pressure line downstream of V10 and before V11 branch
+PS3,100,Pressure,bar,pressure,False,Main return branch after FS1 and before F1
+PS4,100,Pressure,bar,pressure,False,Secondary filtration branch upstream of F2
+PS5,100,Pressure,bar,pressure,False,Secondary circuit before cooler C1
+PS6,100,Pressure,bar,pressure,False,Secondary circuit after cooler C1
+EPS1,100,Motor power,W,power,False,Electrical input power at MP1
+FS1,10,Volume flow,l/min,flow,False,Main return through V11 and MCS
+FS2,10,Volume flow,l/min,flow,False,"Secondary return branch downstream of C1, parallel to COPS"
+TS1,1,Temperature,degC,temperature,False,Main oil line downstream of V10 near PS2
+TS2,1,Temperature,degC,temperature,False,Main return near PS3 upstream of F1
+TS3,1,Temperature,degC,temperature,False,Secondary oil line upstream of C1 near PS5
+TS4,1,Temperature,degC,temperature,False,Secondary oil line downstream of C1 near PS6
+VS1,1,Vibration,mm/s,vibration,False,Primary motor-pump assembly MP1
+CE,1,Cooling efficiency,%,derived,True,"Virtual channel, no physical measurement point"
+CP,1,Cooling power,kW,derived,True,"Virtual channel, no physical measurement point"
+SE,1,Efficiency factor,%,derived,True,"Virtual channel, no physical measurement point"

@@ -1,0 +1,22 @@
+{
+  "output": "results\\poc_extension\\ml_compact\\5s",
+  "mode": "ml",
+  "seconds": [
+    5
+  ],
+  "schemes": [
+    "random_cycle",
+    "block_aware",
+    "condition_holdout"
+  ],
+  "seeds": [
+    42
+  ],
+  "epochs": 15,
+  "threads": 2,
+  "folds": 5,
+  "python": "3.13.14",
+  "sklearn": "1.9.1",
+  "numpy": "2.5.5",
+  "torch": null
+}

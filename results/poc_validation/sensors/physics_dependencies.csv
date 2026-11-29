@@ -1,0 +1,15 @@
+component,feature,required_channels
+pump,fs1_flow_shortfall_proxy_lmin,FS1
+pump,pressure_flow_product_w,PS1;FS1
+pump,motor_minus_pressure_flow_proxy_w,EPS1;PS1;FS1
+valve,max_abs_derivative,PS2
+valve,early_late_delta,PS2
+valve,response_amplitude,PS2
+valve,t10,PS2
+valve,t90,PS2
+valve,rise_time,PS2
+valve,response_overshoot,PS2
+cooler,ts3_minus_ts4_k,TS3;TS4
+cooler,flow_temperature_product,TS3;TS4;FS2
+accumulator,nominal_p0_bar,PS1;TS1
+accumulator,ts1_proxy_c,TS1

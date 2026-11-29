@@ -1,0 +1,20 @@
+{
+  "output": "results\\poc_extension\\seed43_12s_condition",
+  "mode": "all",
+  "seconds": [
+    12
+  ],
+  "schemes": [
+    "condition_holdout"
+  ],
+  "seeds": [
+    43
+  ],
+  "epochs": 15,
+  "threads": 2,
+  "folds": 5,
+  "python": "3.13.14",
+  "sklearn": "1.9.1",
+  "numpy": "2.5.5",
+  "torch": "2.15.0+cpu"
+}

@@ -1,0 +1,11 @@
+left,right,normalized_mutual_information
+pump,valve,0.08763317530764098
+pump,cooler,1.2767219202008798e-05
+pump,accumulator,0.031898216731317326
+pump,cycle_order_quintile,0.012901770632609413
+valve,cooler,1.3675839819286066e-05
+valve,accumulator,0.034801430747186834
+valve,cycle_order_quintile,0.022983843896904114
+cooler,accumulator,0.0448908454797108
+cooler,cycle_order_quintile,0.6240969024143228
+accumulator,cycle_order_quintile,0.2856857687245302

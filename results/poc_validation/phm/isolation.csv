@@ -1,0 +1,6 @@
+target,source,scored_rows,healthy_references,target_source_eval_exact_matches,target_ref_any_eval_exact_matches,target_ref_source_ref_exact_matches,acquisition_session_independence
+1,2;4;5;6,7311,20,0,0,0,UNVERIFIED
+2,1;4;5;6,7867,20,0,0,0,UNVERIFIED
+4,1;2;5;6,7597,20,0,0,0,UNVERIFIED
+5,1;2;4;6,7977,20,0,0,0,UNVERIFIED
+6,1;2;4;5,3293,20,0,0,0,UNVERIFIED
