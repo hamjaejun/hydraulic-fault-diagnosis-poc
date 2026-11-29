@@ -39,7 +39,15 @@
 | E06 | `physcal.py`, `physcal2.py` | 정상 데이터로 물리 파라미터 보정 (**부정적 결과**) |
 | E07 | `phm22.py` | 다른 유압 장비(PHM 2022 암반 드릴) 사이의 이전. 데이터는 별도로 받아야 합니다 |
 | E08 | `level3.py` | 검증 사다리 L1/L2/L3 (조합 빼기, 단일 → 복합 고장), 4개 부품 |
-| E09 | `next_l4_twostate.py`, `twostate_adapter.py` | L4 온도 빼기(4개 부품) + 두 상태 보정 어댑터 |
+| E09 | `next_l4_twostate.py`, `twostate_adapter.py`, `zero_label_curve.py`, `zero_label_nested.py`, `normal_only_scale.py` | L4 온도 빼기(4개 부품) + 두 상태 보정 어댑터, 라벨 없는 보정 |
+| E10 | (E07·E09 스크립트) | 고장 데이터 없이 적응: 라벨 0개 곡선 선택, PHM 드릴 정상 기준 (`phm22_normal.py`) |
+| E11 | `phmap23_normal.py` | 추가 공개 데이터(PHMAP 2023, VT 액추에이터) 적합성 점검: 사용 불가 |
+| E12 | `modelica/` (`HydCycle.mo`, `cycle_tools.py`, `gen_*.py`, `transfer_*.py`, `stage0_sim2real.py`, `eval_xy.py`, `diaphragm_test.py`) | OpenModelica 회로 모델, 규격 변경 전이, 정상 데이터로 트윈 보정, 시뮬레이션→실측(실측 고장 0개), 다이어프램 가설 |
+| E13 | `course_pipeline.py`, `severity_check.py`, `torch_mlp.py` | 수업 방법론 기본 모델(PCA 탐지, LR/MLP/RF, Ridge/Lasso, K-means/DBSCAN), PyTorch MLP 재실행 |
+| E04+ | `window_check.py` | 고압 뭉침 원인 점검(추정 구간 → 기각, 첫 운전 웜업 발견) |
+
+- `modelica/` 실행 환경: OpenModelica 1.27.1 + OpenHydraulics. 빌드는 ASCII 경로 폴더에서 해야 합니다(환경변수 `OM_WORK`). 스크립트 경로는 `HYD_SIM_DIR`(modelica 폴더), `HYD_DATA_DIR`(hyd.npz 등이 있는 work 폴더) 환경변수로 지정합니다.
+- E13의 `torch_mlp.py`는 PyTorch(CPU)가 필요합니다.
 
 ## 핵심 결과 (정확도)
 ### 검증 사다리
@@ -92,7 +100,12 @@
 ## 문서
 | 파일 | 내용 |
 |---|---|
-| `RESULTS_KO.md` | 실험 1–12절 전체 수치와 해석 |
+| **`RESEARCH_PLAN_KO.md`** | **앞으로의 연구 계획: 시뮬레이션 사전학습 + 정상 데이터 적응, 평가 설계, 데이터 계획, 할 일** |
+| `METHOD_REVIEW_KO.md` | 팀원 방법론(CNN–GNN–Physics Loss)을 실험 근거로 평가 |
+| `TEAM_SUMMARY_KO.md` | 수업 방법론 기본 모델(E13) 쉬운 정리 |
+| `RESULTS_KO.md` | 실험 1–23절 전체 수치와 해석 |
+| `e13_course_baseline/` | E13 결과 JSON |
+| `figures/` | 회로도(`circuit_diagram`), 충전 구간 점검(`window_check.png`) |
 | `HYDRAULIC_PROJECT_SUMMARY_KO.md` | 연구 요약 |
 | `RIG_SPECS_KO.md` | 시험설비 규격과 센서 위치 (Helwig 2018 학위논문 기반) |
 | `PRIOR_WORK_UPDATE_KO.md` | 겹치는 선행연구 |
