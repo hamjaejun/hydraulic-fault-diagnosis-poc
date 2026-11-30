@@ -47,7 +47,7 @@
 | E04+ | `window_check.py` | 고압 뭉침 원인 점검(추정 구간 → 기각, 첫 운전 웜업 발견) |
 | E14 | `generator_v1/` (`gen_v1.py`, `gen_v11.py`, `check_v1.py`) | 회로 생성기 v1/v1.1: 사양을 바꾼 ZeMA형 회로 40개, 고장 심각도 물리량 라벨 |
 | E16 | `generator_v2/` (`gen_v2.py`, `simv2.py`, `smoke_v2.py`) + `modelica/HydCycle.mo`의 `GenBase/GenDual/GenBranch/GenSeries`, `build_v2.mos` | 회로 생성기 v2: 구조 4종 × 20 = 회로 80개, 부품 4개 고장(냉각기 열 회로 포함), 회로 그래프, 시운전 정상 사이클 |
-| E17 | `e17_full_methodology/` (`common.py`, `tabular.py`, `rescore_percond.py`, `nn.py`, `summarize.py`) | 방법론 전체 실행: 시뮬레이션 학습 → ZeMA 정상 20개로 적응 → ZeMA 고장 한 번 채점. Ridge/RF/GB, 1D-CNN, GNN vs NodeMLP |
+| E17 | `e17_full_methodology/` (`common.py`, `tabular.py`, `rescore_percond.py`, `nn.py`, `summarize.py`, `select_by_sim.py`) | 방법론 전체 실행: 시뮬레이션 학습 → ZeMA 정상 20개로 적응 → ZeMA 고장 한 번 채점. Ridge/RF/GB, 1D-CNN, GNN vs NodeMLP |
 
 - `modelica/` 실행 환경: OpenModelica 1.27.1 + OpenHydraulics. 빌드는 ASCII 경로 폴더에서 해야 합니다(환경변수 `OM_WORK`). 스크립트 경로는 `HYD_SIM_DIR`(modelica 폴더), `HYD_DATA_DIR`(hyd.npz 등이 있는 work 폴더) 환경변수로 지정합니다.
 - E16/E17: 시뮬레이션 데이터(`sim_v2.npz` 약 870 MB, `sim_v2_commissioning.npz` 약 87 MB)는 올리지 않았습니다. `gen_v2.py`로 다시 만들고(실행 명령은 `experiments/E16_E17_generator_v2_full_methodology.md`), 위치는 `HYD_SIM_DATA`로 지정합니다. E17의 1D-CNN·GNN은 PyTorch(CPU)가 필요합니다.
@@ -107,7 +107,8 @@
 | **`RESEARCH_PLAN_KO.md`** | **앞으로의 연구 계획: 시뮬레이션 사전학습 + 정상 데이터 적응, 평가 설계, 데이터 계획, 할 일** |
 | `METHOD_REVIEW_KO.md` | 팀원 방법론(CNN–GNN–Physics Loss)을 실험 근거로 평가 |
 | `TEAM_SUMMARY_KO.md` | 수업 방법론 기본 모델(E13) 쉬운 정리 |
-| `RESULTS_KO.md` | 실험 1–26절 전체 수치와 해석 (24–26절: 생성기 v1.1·v2, 방법론 전체 실행) |
+| **`REPORT_REVISION_KO.md`** | **영문 보고서와 PoC 방법론 대조: 방법론 요약, 수업 내용 매핑, 분할 이유, 다른 부분, 보고서 수정 사항** |
+| `RESULTS_KO.md` | 실험 1–27절 전체 수치와 해석 (24–26절: 생성기 v1.1·v2, 방법론 전체 실행 / 27절: 시뮬레이션 기준 모델 선택 + Macro-F1, 26절 정정) |
 | `e13_course_baseline/` | E13 결과 JSON |
 | `e17_full_methodology/` | E17 결과 JSON (`tabular_results.json`, `nn_results.json`) |
 | `figures/` | 회로도(`circuit_diagram`), 충전 구간 점검(`window_check.png`), 생성기 v1 예시(`generator_v1_examples.png`) |
