@@ -31,6 +31,9 @@ results/**/valve_oof_predictions.csv
 results/poc_extension/**/predictions.csv.gz
 results/poc_validation/checks/
 results/poc_validation/checks_boundary/
+results/integration_audit/**/predictions.csv.gz
+results/integration_audit/**/valve_oof_predictions.csv
+results/integration_audit/**/*.npz
 results/reproduction/
 results/**/execution_log.txt
 results/**/benchmark_execution_log.txt

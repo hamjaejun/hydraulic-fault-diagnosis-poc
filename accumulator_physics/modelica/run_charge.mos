@@ -1,0 +1,4 @@
+loadModel(Modelica); loadModel(OpenHydraulics); getErrorString();
+loadFile("HydSim.mo"); getErrorString();
+checkModel(HydSim.ChargeCircuit); getErrorString();
+buildModel(HydSim.ChargeCircuit, stopTime=1.5, numberOfIntervals=150, outputFormat="csv", variableFilter="time|p_bar|node.V_oil_acc"); getErrorString();

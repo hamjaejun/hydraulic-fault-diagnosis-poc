@@ -1,0 +1,17 @@
+script,feature,case,k_requested,mean_accuracy,cooler_3,cooler_20,cooler_100
+physcal.py,known_condition,target_calibration,3,0.212,0.249,0.226,0.160
+physcal.py,known_condition,target_calibration,5,0.202,0.251,0.197,0.157
+physcal.py,known_condition,target_calibration,20,0.192,0.242,0.178,0.156
+physcal2.py,known_condition,target_calibration,3,0.364,0.458,0.466,0.167
+physcal2.py,known_condition,target_calibration,5,0.367,0.458,0.476,0.167
+physcal2.py,known_condition,target_calibration,20,0.373,0.458,0.494,0.167
+normal_only_scale.py,p0_n1.4_Qnom_20C,none,0,0.880,0.798,0.914,0.928
+normal_only_scale.py,p0_n1.4_Qnom_20C,scale,5,0.818,0.847,0.767,0.840
+normal_only_scale.py,p0_n1.4_Qnom_20C,scale,20,0.857,0.850,0.802,0.919
+normal_only_scale.py,p0_n1.4_Qnom_20C,offset,5,0.793,0.848,0.716,0.815
+normal_only_scale.py,p0_n1.4_Qnom_20C,offset,20,0.835,0.849,0.775,0.882
+normal_only_scale.py,p0_n1.4_Qnom_T,none,0,0.617,0.317,0.826,0.707
+normal_only_scale.py,p0_n1.4_Qnom_T,scale,5,0.698,0.830,0.464,0.800
+normal_only_scale.py,p0_n1.4_Qnom_T,scale,20,0.717,0.843,0.458,0.849
+normal_only_scale.py,p0_n1.4_Qnom_T,offset,5,0.652,0.843,0.420,0.692
+normal_only_scale.py,p0_n1.4_Qnom_T,offset,20,0.668,0.850,0.406,0.748

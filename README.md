@@ -1,5 +1,7 @@
 # Hydraulic Fault Diagnosis PoC
 
+The integrated review branch brings the accumulator research, OpenModelica generators, and E17 simulation/CNN/GNN code alongside the public-data PoC. The [integration report](INTEGRATION_REPORT.md) explains the boundary fixes, and the [unified results](UNIFIED_POC_RESULTS.md) distinguish rerun results from historical Sim-to-Real results. Use the [integration reproduction guide](REPRODUCIBILITY_GUIDE.md) to check out the review branch and rerun its audits.
+
 Reliability-oriented machine learning for early, multi-component fault diagnosis on the [UCI Condition Monitoring of Hydraulic Systems](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems) dataset.
 
 The project classifies Pump leakage, Valve switching, Cooler efficiency, and Accumulator pressure settings from observed prefixes of a 60-second operating cycle. It pairs a Streamlit diagnosis demo with reproducible studies of model comparisons, sensor contribution, probability calibration, and normal-reference adaptation.

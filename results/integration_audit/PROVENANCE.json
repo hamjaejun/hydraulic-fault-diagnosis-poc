@@ -1,0 +1,22 @@
+{
+  "integration_base": "6faf01ec0b175a7e7f3eef0afd96a9740dda0bfc",
+  "main_reference": "fb7b3de1025039849676edacc01d48f6bbcc10b0",
+  "teammate_reference": "53b470d3651e798db49417327d418d9960cd48e4",
+  "boundary_fix_source": "9995bfaaf44d3ec0ce6e03a3816bb188e63cbf92",
+  "e17_scoring_source": "be1cb6a8b13143d14a30c4a4abef6158b7a86ba3",
+  "run_note": "ZeMA and PHM results were generated in the integration working tree assembled into the boundary fix commit. E17 scoring changes were verified separately using synthetic circuits.",
+  "python": "3.13.14",
+  "numpy": "2.5.5",
+  "sklearn": "1.9.1",
+  "torch": "2.15.0+cpu",
+  "platform": "Windows CPU",
+  "input_sha256": {
+    "profile.txt": "867987ca884b2f0fd607ad3918329eba887d095af2befa21122cea518eaa584a",
+    "condition_monitoring_of_hydraulic_systems.zip": "24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2",
+    "phm2022_training.zip": "0a49a31af500e40a00d4949020e41c6b41422ae3fc4895aeb0675c0002427719",
+    "hyd.npz": "8d372be6d985899a835b998e83112a34fcc5143565afabeca705bcf1519b498e",
+    "feats.npz": "db073f8573fb03b8cf908a8cd9d0fe196f50dc66b18f09e943c578ed9d8ddc7b",
+    "p0.npz": "b843f1439c9d4333abf2164e54ec743a67beb919ac228a91646d30b60762d365",
+    "phys.npz": "63c6c72c3ea73926d4d52f159afda5c3db7461516cc2b0b23f35442b5e92470d"
+  }
+}
