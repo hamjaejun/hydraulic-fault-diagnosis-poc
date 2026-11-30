@@ -6,9 +6,11 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score
 
-f = np.load("feats.npz")
-W, Wn, I, In, y = f["W"], f["Wn"], f["I"], f["In"], f["y"]
-X = np.hstack([W, I]); Xn = np.r_[Wn, In]
+from feat import FoldFeatures, NAMES
+
+features = FoldFeatures()
+W, y = features.whole, features.y
+Wn = [f"{name}|{s}" for name in NAMES for s in "mean std min max med rng skew kurt first10 last10 trend".split()]
 cool = y[:, 0]
 labels = y[:, :4]
 grp = np.cumsum(np.r_[True, np.any(labels[1:] != labels[:-1], 1)]) - 1
@@ -30,6 +32,8 @@ def rule_fit(Xtr, ytr):
 def evaluate(split, yt, name):
     r_acc, m_acc, feats = [], [], []
     for tr, te in split:
+        table = features.intervals(tr)
+        X, Xn = np.c_[W, table.to_numpy()], np.r_[Wn, table.columns]
         a, j, t = rule_fit(X[tr], yt[tr])
         r_acc.append(accuracy_score(yt[te], t.predict(X[te][:, [j]]))); feats.append(Xn[j])
         m = RandomForestClassifier(300, n_jobs=-1, random_state=0).fit(X[tr], yt[tr])

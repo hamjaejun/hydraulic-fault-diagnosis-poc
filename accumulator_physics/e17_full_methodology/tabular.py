@@ -54,13 +54,16 @@ def select(X, y, idx, family):
     return best[1], CANDS[best[1]][1]().fit(X[idx], y[idx])
 
 
-res = {"sim": {}, "zema": {}, "ablation_nref": {}}
+res = {"sim": {}, "zema": {}, "ablation_nref": {}, "target_split": REAL["target_split"]}
 circ_all = np.unique(SIM["sys"]); outer = {c: i % 5 for i, c in enumerate(rng.permutation(circ_all))}
 ofold = np.array([outer[c] for c in SIM["sys"]])
 valid = {comp: np.isfinite(SIM["Y"][comp]) for comp in COMPS}
 ABL_ONLY = "--ablation-only" in sys.argv
 if ABL_ONLY:
-    res = json.load(open("tabular_results.json")); res["ablation_nref"] = {}
+    res = json.loads((OUTPUT_DIR / "tabular_results.json").read_text(encoding="utf-8"))
+    if res.get("target_split") != REAL["target_split"]:
+        raise ValueError("Existing results lack matching target split provenance")
+    res["ablation_nref"] = {}
 for feat in ([] if ABL_ONLY else ["stats", "physics", "both"]):
     for adapt in ["none", "aligned"]:
         Xs = build("sim", feat, adapt, SIM["sys"], SIM["ref"])
@@ -77,10 +80,10 @@ for feat in ([] if ABL_ONLY else ["stats", "physics", "both"]):
                 j, m = select(Xs, y, np.flatnonzero(valid[comp]), fam)
                 for var in (["pooled", "per-condition"] if adapt == "aligned" else ["none"]):
                     if var == "none":
-                        Xr = build("real", feat, "none"); test = ~REAL["refs"]["pooled"]
+                        Xr = build("real", feat, "none"); test = REAL["test"]
                     else:
                         grp = REAL["cool"] if var == "per-condition" else np.zeros(REAL["R"])
-                        Xr = build("real", feat, "aligned", grp, REAL["refs"][var]); test = ~REAL["refs"][var]
+                        Xr = build("real", feat, "aligned", grp, REAL["refs"][var]); test = REAL["test"]
                     if var == "per-condition" and comp == "cooler": continue      # cooler information removed by per-condition reference
                     p = m.predict(Xr)
                     res["zema"][f"{key}|{var}"] = dict(cand=j, all=zema_score(p, comp, REAL["y"], test),
@@ -88,12 +91,12 @@ for feat in ([] if ABL_ONLY else ["stats", "physics", "both"]):
                 z = res["zema"][f"{key}|{'pooled' if adapt == 'aligned' else 'none'}"]["all"]
                 print(f"{feat:7s} {adapt:7s} {fam:5s} {comp:11s} sim R2 {res['sim'][key]['R2']:6.3f} MAE {res['sim'][key]['MAE']:.3f} | "
                       f"ZeMA acc {z['acc']:.3f} F1 {z['macroF1']:.3f} rho {z['spearman']:+.2f} AUC {z['detect_AUC']:.3f}  [{time.time() - t0:.0f}s]", flush=True)
-json.dump(res, open("tabular_results.json", "w"), indent=1, default=float)
+save_result(res, "tabular_results.json")
 
 # ablation: number of ZeMA healthy reference cycles (pooled), best sim-selected family per component on physics+aligned
 print("\nablation: number of ZeMA healthy reference cycles (physics, aligned, pooled; best family by sim R2)")
 Xs = build("sim", "physics", "aligned", SIM["sys"], SIM["ref"])
-cand_pool = np.flatnonzero(REAL["h4"] & REAL["stable"])
+cand_pool = REAL["pooled_candidates"]
 for comp in COMPS:
     fam = max(["Ridge", "RF", "GB"], key=lambda f: res["sim"][f"physics|aligned|{f}|{comp}"]["R2"])
     _, m = select(Xs, SIM["Y"][comp], np.flatnonzero(valid[comp]), fam); row = {}
@@ -102,9 +105,9 @@ for comp in COMPS:
         for rep in range(5):
             ref = np.zeros(REAL["R"], bool); ref[np.random.default_rng(100 + rep).choice(cand_pool, k, replace=False)] = True
             Xr = build("real", "physics", "aligned", np.zeros(REAL["R"]), ref)
-            accs.append(zema_score(m.predict(Xr), comp, REAL["y"], ~ref)["acc"])
+            accs.append(zema_score(m.predict(Xr), comp, REAL["y"], REAL["test"])["acc"])
         row[k] = (float(np.mean(accs)), float(np.std(accs)))
     res["ablation_nref"][comp] = dict(family=fam, acc=row)
     print(f"  {comp:11s} ({fam}): " + "  ".join(f"k={k}: {v[0]:.3f}±{v[1]:.3f}" for k, v in row.items()), flush=True)
-json.dump(res, open("tabular_results.json", "w"), indent=1, default=float)
+save_result(res, "tabular_results.json")
 print(f"done {time.time() - t0:.0f}s")

@@ -17,7 +17,8 @@ from sklearn.dummy import DummyClassifier
 from sklearn.feature_selection import f_classif
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import ConfusionMatrixDisplay, accuracy_score, confusion_matrix, f1_score, precision_recall_fscore_support
-from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold, StratifiedKFold
+from sklearn.base import clone
+from sklearn.model_selection import ParameterGrid, GridSearchCV, StratifiedGroupKFold, StratifiedKFold
 from sklearn.pipeline import Pipeline
 
 from config import RANDOM_SEED
@@ -117,6 +118,29 @@ def fit_nested(table: pd.DataFrame, y: pd.Series, train_idx: np.ndarray, scheme:
     return search.best_estimator_, search.best_params_, float(search.best_score_), time.perf_counter() - started
 
 
+def fit_reduced_nested(table, y, train_idx, model_name, cv, groups):
+    """Fit the sensor ranking on each inner training partition."""
+    started = time.perf_counter()
+    estimator, grid = parameter_grid(model_name)
+    partitions = []
+    for fit, val in cv.split(np.zeros(len(train_idx)), y.iloc[train_idx], groups):
+        fit, val = train_idx[fit], train_idx[val]
+        columns, _ = feature_columns(table, "reduced_sensors", fit, y)
+        partitions.append((table.iloc[fit][columns], y.iloc[fit], table.iloc[val][columns], y.iloc[val]))
+    best_score, best_params = -np.inf, None
+    for params in ParameterGrid(grid):
+        scores = []
+        for Xfit, yfit, Xval, yval in partitions:
+            model = clone(estimator).set_params(**params).fit(Xfit, yfit)
+            scores.append(f1_score(yval, model.predict(Xval), average="macro"))
+        score = float(np.mean(scores))
+        if score > best_score:
+            best_score, best_params = score, params
+    columns, sensors = feature_columns(table, "reduced_sensors", train_idx, y)
+    model = clone(estimator).set_params(**best_params).fit(table.iloc[train_idx][columns], y.iloc[train_idx])
+    return model, best_params, best_score, time.perf_counter() - started, columns, sensors
+
+
 def validate_fold(profile: pd.DataFrame, y: pd.Series, scheme: str, train_idx: np.ndarray, test_idx: np.ndarray) -> tuple[int, int]:
     if set(train_idx) & set(test_idx):
         raise AssertionError("Cycle overlap")
@@ -189,12 +213,17 @@ def run_generalization(profile: pd.DataFrame, outer_splits: dict, logger: loggin
             for fold, (train_idx, test_idx) in enumerate(outer_splits[scheme], start=1):
                 shared_blocks, shared_conditions = validate_fold(profile, y, scheme, train_idx, test_idx)
                 for feature_set in FEATURE_SETS:
-                    columns, sensors = feature_columns(table, feature_set, train_idx, y)
+                    columns, sensors = feature_columns(table, feature_set)
                     for model_name in MODELS:
                         key = (scheme, seconds, feature_set, model_name, fold)
                         if key in done:
                             continue
-                        model, params, inner_score, fit_seconds = fit_nested(table, y, train_idx, scheme, profile, model_name, columns)
+                        if feature_set == "reduced_sensors":
+                            model, params, inner_score, fit_seconds, columns, sensors = fit_reduced_nested(
+                                table, y, train_idx, model_name, inner_cv(scheme),
+                                split_groups(profile, scheme, train_idx))
+                        else:
+                            model, params, inner_score, fit_seconds = fit_nested(table, y, train_idx, scheme, profile, model_name, columns)
                         prediction = model.predict(table.iloc[test_idx][columns])
                         probability = model.predict_proba(table.iloc[test_idx][columns])
                         fold_metrics = metrics(y.iloc[test_idx], prediction)
@@ -233,18 +262,26 @@ def run_cooler_holdout(profile: pd.DataFrame, logger: logging.Logger, force: boo
             if shared_cooler:
                 raise AssertionError("Cooler domain leakage")
             for feature_set in FEATURE_SETS:
-                columns, sensors = feature_columns(table, feature_set, train_idx, y)
+                columns, sensors = feature_columns(table, feature_set)
                 for model_name in MODELS:
                     key = (held_out, seconds, feature_set, model_name)
                     if key in done:
                         continue
                     estimator, grid = parameter_grid(model_name)
-                    search = GridSearchCV(estimator, grid, scoring="f1_macro", cv=StratifiedGroupKFold(3, shuffle=True, random_state=RANDOM_SEED + 701), n_jobs=1, refit=True, error_score="raise")
-                    started = time.perf_counter()
-                    search.fit(table.iloc[train_idx][columns], y.iloc[train_idx], groups=profile.iloc[train_idx]["condition_id"])
-                    fit_seconds = time.perf_counter() - started
-                    prediction = search.predict(table.iloc[test_idx][columns])
-                    row = {"evaluation": "cooler_leave_one_condition_out", "scheme": "cooler_condition_holdout", "held_out_cooler": held_out, "observation_seconds": seconds, "feature_set": feature_set, "model": model_name, **metrics(y.iloc[test_idx], prediction), "n_features": len(columns), "selected_sensors": ";".join(sensors), "train_cycles": len(train_idx), "evaluation_cycles": len(test_idx), "shared_cooler_conditions": 0, "inner_best_macro_f1": search.best_score_, "best_params": json.dumps(search.best_params_, sort_keys=True), "fit_seconds": fit_seconds}
+                    cv = StratifiedGroupKFold(3, shuffle=True, random_state=RANDOM_SEED + 701)
+                    groups = profile.iloc[train_idx]["condition_id"]
+                    if feature_set == "reduced_sensors":
+                        model, params, inner_score, fit_seconds, columns, sensors = fit_reduced_nested(
+                            table, y, train_idx, model_name, cv, groups)
+                    else:
+                        search = GridSearchCV(estimator, grid, scoring="f1_macro", cv=cv,
+                                              n_jobs=1, refit=True, error_score="raise")
+                        started = time.perf_counter()
+                        search.fit(table.iloc[train_idx][columns], y.iloc[train_idx], groups=groups)
+                        fit_seconds = time.perf_counter() - started
+                        model, params, inner_score = search.best_estimator_, search.best_params_, float(search.best_score_)
+                    prediction = model.predict(table.iloc[test_idx][columns])
+                    row = {"evaluation": "cooler_leave_one_condition_out", "scheme": "cooler_condition_holdout", "held_out_cooler": held_out, "observation_seconds": seconds, "feature_set": feature_set, "model": model_name, **metrics(y.iloc[test_idx], prediction), "n_features": len(columns), "selected_sensors": ";".join(sensors), "train_cycles": len(train_idx), "evaluation_cycles": len(test_idx), "shared_cooler_conditions": 0, "inner_best_macro_f1": inner_score, "best_params": json.dumps(params, sort_keys=True), "fit_seconds": fit_seconds}
                     append_checkpoint(path, [row])
                     class_output = [{"evaluation": "cooler_holdout", "scheme": "cooler_condition_holdout", "held_out_cooler": held_out, "observation_seconds": seconds, "feature_set": feature_set, "model": model_name, "fold": held_out, **metric} for metric in class_rows(y.iloc[test_idx], prediction)]
                     append_checkpoint(class_path, class_output)
@@ -362,23 +399,28 @@ def summarize_and_plot(profile: pd.DataFrame) -> None:
         f"`valve_error_analysis.csv` contains {len(errors)} misclassified OOF rows from the best Condition Holdout configuration at each benchmark time, with original Cycle ID and the other component states.", "",
         "## Physics-guided interpretation", "",
         "The engineered variables describe pressure, flow, and motor-power response amplitude, derivative, response timing, overshoot, and settling proxies. No cross-sensor pressure difference is called a valve pressure drop because sensor placement is undocumented. t10/t90 and the detected event time are waveform-response estimates, not direct switching-time measurements. This is physics-guided feature engineering, not a PINN.", "",
-        "Training-fold-only reduced-sensor selection chose PS2 and PS3 in every 12-second fold/model and FS1 in 26 of 30 fold/model selections. `valve_feature_rankings.csv` records fold-aggregated univariate associations; these are predictive rankings rather than proof of a physical failure cause.", "",
+        "Reduced-sensor ranking is refit inside each inner training fold and once on the outer training data. `valve_feature_rankings.csv` records fold-aggregated univariate associations; these are predictive rankings rather than proof of a physical failure cause.", "",
         "## Limitations", "",
         "- Results come from one rig and a repeatedly inspected public dataset.",
         "- Inferred blocks are not published independent sessions.",
         "- Condition holdout tests unseen combinations, not new component state values or hardware.",
         "- The nominal response region was informed by exploratory data and teammate context; nested OOF evaluation limits sample leakage but does not restore a pristine final test.",
-        "- Reduced-sensor selection occurs inside each outer training fold, but future confirmation should pre-register the final sensor set on new data.",
+        "- The reduced-sensor search ranks sensors separately inside each inner training fold. Independent confirmation requires fresh data.",
         "- Accumulator physics/state estimation is explicitly outside this study.",
     ]
     (VALVE_RESULT_DIR / "VALVE_TRANSIENT_REPORT.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> None:
+    global VALVE_RESULT_DIR
     parser = argparse.ArgumentParser()
     parser.add_argument("--stage", choices=("time", "generalization", "cooler", "summarize", "all"), default="all")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--output-dir", type=Path, default=Path("results/integration_audit/valve_benchmark"))
     args = parser.parse_args()
+    if args.output_dir.resolve() == VALVE_RESULT_DIR.resolve():
+        parser.error("Use a separate directory for the corrected benchmark")
+    VALVE_RESULT_DIR = args.output_dir
     logger = logger_for_run()
     profile = load_profile()
     splits = make_outer_splits(profile)

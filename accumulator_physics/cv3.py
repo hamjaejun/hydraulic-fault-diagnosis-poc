@@ -2,8 +2,10 @@ import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, confusion_matrix
 
-f = np.load("feats.npz")
-W, I, y = f["W"], f["I"], f["y"]
+from feat import FoldFeatures
+
+features = FoldFeatures()
+W, y = features.whole, features.y
 ya = y[:, 3]
 ga = np.cumsum(np.r_[True, ya[1:] != ya[:-1]]) - 1
 print("accumulator runs (start cycle, length, class):")
@@ -16,11 +18,12 @@ for c, nm in [(0, "cooler"), (1, "valve"), (2, "pump")]:
     print(nm, "runs:", r.max() + 1)
 
 print("== leave-one-accumulator-run-out (other runs of same class stay in training) ==")
-for name, X in [("whole", W), ("interval", I)]:
+for name, build in [("whole", lambda tr: W), ("interval", lambda tr: features.intervals(tr).to_numpy())]:
     accs, ns = [], []
     allp, ally = [], []
     for g in np.unique(ga):
         te = ga == g
+        X = build(~te)
         p = RandomForestClassifier(300, n_jobs=-1, random_state=0).fit(X[~te], ya[~te]).predict(X[te])
         accs.append(accuracy_score(ya[te], p)); ns.append(te.sum()); allp.append(p); ally.append(ya[te])
     print(name, "per-run acc:", [round(a, 2) for a in accs], " weighted", round(np.average(accs, weights=ns), 3))

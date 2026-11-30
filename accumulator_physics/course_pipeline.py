@@ -8,7 +8,9 @@ PCA dimension, thresholds, alphas, C, K are chosen on validation; the held-out c
  [5] clustering  : K-means (silhouette-chosen K), ARI; DBSCAN noise; unknown-fault test (valve 73 % removed from training)
  [6] adaptation  : healthy-reference standardisation with k=20 healthy cycles of the target condition (removed from test)
 Run from 1122POC/00_공통데이터."""
-import numpy as np, json, warnings
+import numpy as np, json, warnings, os
+from pathlib import Path
+from feat import FoldFeatures, impute_from_train
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 from sklearn.model_selection import train_test_split
@@ -21,29 +23,39 @@ warnings.filterwarnings("ignore")
 rng0 = np.random.default_rng(0)
 
 # ------------------------------------------------------------------ data
-f = np.load("feats.npz"); h = np.load("p0.npz"); d = np.load("hyd.npz")
-I, In, y = f["I"].astype(float), f["In"], f["y"]
+features = FoldFeatures()
+h = np.load("p0.npz"); d = features.raw
+y = features.y
 cool, valve, pump, acc = y[:, 0], y[:, 1], y[:, 2], y[:, 3]
 T = d["TS1"][:, :2].mean(1).astype(float)
-P0 = np.nan_to_num(h["p0_n1.4_Qnom_20C"], nan=np.nanmedian(h["p0_n1.4_Qnom_20C"]))
+P0 = h["p0_n1.4_Qnom_20C"]
 FS1, PS2 = d["FS1"].astype(float), d["PS2"].astype(float)
 LEAK = 1 - FS1[:, 300:380].mean(1) / 7.5
 DELAY = 9.0 + np.argmax(PS2[:, 900:] > 50, 1) / 100 - 9.32
-PHYS = np.c_[P0, LEAK, DELAY, T]; PHYS_names = ["p0_20C[bar]", "leak_fraction", "V10_delay[s]", "oil_T[C]"]
+PHYS_RAW = np.c_[P0, LEAK, DELAY, T]; PHYS_names = ["p0_20C[bar]", "leak_fraction", "V10_delay[s]", "oil_T[C]"]
 healthy = (acc == 130) & (valve == 100) & (pump == 0)
 faulty = ~healthy
 LAB = {"accumulator": acc, "valve": valve, "pump": pump}
-print(f"cycles {len(y)}, healthy {healthy.sum()}, interval features {I.shape[1]}, physics {PHYS_names}")
+print(f"cycles {len(y)}, healthy {healthy.sum()}, physics {PHYS_names}")
 print("healthy cycles per cooler condition:", {int(c): int((healthy & (cool == c)).sum()) for c in [3, 20, 100]})
 
 
-def folds():
+def make_folds():
     for c in [3, 20, 100]:
         src = np.flatnonzero(cool != c); tst = np.flatnonzero(cool == c)
         combo = acc[src] * 1000 + valve[src] * 10 + pump[src]
         tr, va = train_test_split(src, test_size=0.25, random_state=0, stratify=combo)
         ad = rng0.choice(tst[healthy[tst]], min(20, healthy[tst].sum()), replace=False)   # [6] target healthy cycles
-        yield c, tr, va, tst, ad
+        evaluation = np.setdiff1d(tst, ad)
+        assert not np.intersect1d(ad, evaluation).size
+        yield c, tr, va, evaluation, ad
+
+
+FOLDS = list(make_folds())
+
+
+def folds():
+    return iter(FOLDS)
 
 
 def adapt(Xs, idx_ref_src, X_tgt, idx_ad):
@@ -53,8 +65,10 @@ def adapt(Xs, idx_ref_src, X_tgt, idx_ad):
 
 def featset(name, tr, d_pca=None):
     """returns a function mapping row indices -> feature matrix (scaler/PCA fitted on tr only)"""
+    PHYS = impute_from_train(PHYS_RAW, tr)
     if name == "physics":
         sc = StandardScaler().fit(PHYS[tr]); return lambda X: sc.transform(X), PHYS
+    I = features.intervals(tr).to_numpy()
     sc = StandardScaler().fit(I[tr]); pca = PCA(d_pca, random_state=0).fit(sc.transform(I[tr]))
     if name == "stats":
         return lambda X: pca.transform(sc.transform(X)), I
@@ -62,7 +76,12 @@ def featset(name, tr, d_pca=None):
     return (lambda X: np.c_[sz.transform(pca.transform(sc.transform(X[:, :I.shape[1]]))), sp.transform(X[:, I.shape[1]:])]), np.c_[I, PHYS]
 
 
-R = {}
+R = {"reference_policy": "known cooler condition; normal pump, valve, and accumulator",
+     "splits": {int(c): {"training_cycle_id": (tr + 1).tolist(), "validation_cycle_id": (va + 1).tolist(),
+                        "adaptation_cycle_id": (ad + 1).tolist(), "evaluation_cycle_id": (te + 1).tolist(),
+                        "event_samples": features.events(tr), "train_p0_median": float(np.nanmedian(P0[tr])),
+                        "missing_p0_train": int(np.isnan(P0[tr]).sum()), "missing_p0_test": int(np.isnan(P0[te]).sum())}
+                for c, tr, va, te, ad in FOLDS}}
 # ------------------------------------------------------------------ [2] detection
 print("\n[2] fault detection by PCA reconstruction error (fitted on healthy training cycles only)")
 res2 = {}
@@ -70,9 +89,11 @@ for fsname in ["stats", "physics", "both"]:
     for adp in [False, True]:
         rows = []
         for c, tr, va, tst, ad in folds():
-            te = np.setdiff1d(tst, ad) if adp else tst
-            Xall = I if fsname == "stats" else (PHYS if fsname == "physics" else np.c_[I, PHYS])
+            te = tst
             trh = tr[healthy[tr]]
+            PHYS = impute_from_train(PHYS_RAW, trh)
+            I = features.intervals(trh).to_numpy() if fsname != "physics" else None
+            Xall = I if fsname == "stats" else (PHYS if fsname == "physics" else np.c_[I, PHYS])
             best = None
             for dd in [k for k in ([1, 2, 3] if fsname == "physics" else [2, 5, 10, 20, 40]) if k < len(trh) - 1]:
                 sc = StandardScaler().fit(Xall[trh]); pca = PCA(dd, random_state=0).fit(sc.transform(Xall[trh]))
@@ -144,7 +165,7 @@ for comp, lab in LAB.items():
             for adp in ([False, True] if fsname != "stats" else [False]):
                 rows = []
                 for c, tr, va, tst, ad in folds():
-                    te = np.setdiff1d(tst, ad) if adp else tst
+                    te = tst
                     best = None
                     for dd in ([None] if fsname == "physics" else [10, 20, 50]):
                         tf, Xall = featset(fsname, tr, dd)
@@ -195,6 +216,7 @@ print("\n[5] clustering of physics features (labels used only after fitting)")
 res5 = {}
 joint = acc * 1000 + valve * 10 + pump
 for c, tr, va, tst, ad in folds():
+    PHYS = impute_from_train(PHYS_RAW, tr)
     sc = StandardScaler().fit(PHYS[tr][:, :3]); Z = sc.transform(PHYS[:, :3])
     sil = {K: silhouette_score(Z[va], KMeans(K, n_init=10, random_state=0).fit(Z[tr]).predict(Z[va])) for K in range(2, 13)}
     K = max(sil, key=sil.get); km = KMeans(K, n_init=10, random_state=0).fit(Z[tr]); pt = km.predict(Z[tst])
@@ -205,7 +227,8 @@ for c, tr, va, tst, ad in folds():
         db[eps] = dict(clusters=int(lab_db.max() + 1), noise=float(np.mean(~a)), ARI_valve=float(adjusted_rand_score(valve[tst][a], lab_db[a])) if a.sum() > 1 else np.nan)
     # unknown fault: remove valve-73 cycles from training/validation; distance to nearest K-means centroid, threshold = 99th pct of validation
     trk, vak = tr[valve[tr] != 73], va[valve[va] != 73]
-    sc2 = StandardScaler().fit(PHYS[trk][:, :3]); Z2 = sc2.transform(PHYS[:, :3])
+    PHYS2 = impute_from_train(PHYS_RAW, trk)
+    sc2 = StandardScaler().fit(PHYS2[trk][:, :3]); Z2 = sc2.transform(PHYS2[:, :3])
     sil2 = {K2: silhouette_score(Z2[vak], KMeans(K2, n_init=10, random_state=0).fit(Z2[trk]).predict(Z2[vak])) for K2 in range(2, 13)}
     km2 = KMeans(max(sil2, key=sil2.get), n_init=10, random_state=0).fit(Z2[trk])
     dist = lambda X: km2.transform(X).min(1); thr = np.quantile(dist(Z2[vak]), 0.99); flag = dist(Z2[tst]) > thr
@@ -216,5 +239,8 @@ for c, tr, va, tst, ad in folds():
           f"valve {ari['valve']:.2f} pump {ari['pump']:.2f} | DBSCAN eps0.3: {db[0.3]['clusters']} clusters, noise {db[0.3]['noise']:.2f} | "
           f"unknown valve-73 flagged {flag[unk].mean():.2f} vs others {flag[~unk].mean():.2f}", flush=True)
 R["clustering"] = res5
-json.dump(R, open(r"..\E13_수업방법론_기본모델\results.json", "w"), indent=1, default=float)
+out = Path(os.environ.get("HYD_COURSE_OUTPUT", "course_audited.json"))
+out.parent.mkdir(parents=True, exist_ok=True)
+with out.open("x", encoding="utf-8") as stream:
+    json.dump(R, stream, indent=1, default=float)
 print("\nsaved results.json")

@@ -6,12 +6,13 @@
 X = ZeMA twin calibrated on healthy cycles (healthy_twin.json); Y = other circuits with nominal-spec physics (no ZeMA calibration).
 Output: spec_X.npz, spec_Y.npz"""
 import os
+from pathlib import Path
 import numpy as np, sys, json
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.environ.get("HYD_SIM_DIR", "."))
 from cycle_tools import simulate_cycle
 D = os.environ.get("HYD_SIM_DIR", ".")
-tw = json.load(open(D + r"\healthy_twin.json")); P = tw["params"]; L0 = tw["L0"]
+tw = json.loads(Path(os.environ.get("HYD_CALIBRATION_MANIFEST", str(Path(D) / "healthy_twin.json"))).read_text(encoding="utf-8")); P = tw["params"]; L0 = tw["L0"]
 ACC = [130, 115, 100, 90]; VALVE = [100, 90, 80, 73]; PUMP = {0: 0.0, 1: 0.20, 2: 0.25}; TEMPS = [36.0, 45.0, 56.0]; REPS = 2
 # circuits: nominal V0 [L], nominal Q [L/min], parameter set
 CIRC_X = {"X_ZeMA_twin": (0.6, 7.5, dict(Q_lpm=P["Q_lpm"], V0_L=P["V0_L"], V_line_L=P["V_line_L"], dpV10_nom_bar=P["dpV10_nom_bar"],

@@ -8,6 +8,7 @@ Rig parameters Q (effective charging flow) and C (line compliance) are calibrate
 (accumulator 130 bar known, pump no leak, valve 100 %). Then p0 of every cycle is solved with Q, C fixed.
 No fault labels are used anywhere. Gas temperature: p0 known at 20 C fill -> p0_T = p0_20 * (T+273.15)/293.15.
 """
+import json
 import numpy as np
 
 d = np.load("hyd.npz")
@@ -67,9 +68,16 @@ def estimate(Q, C):
 
 
 def score(p0, mask):
-    v = np.nan_to_num(p0, nan=0.0)
-    pred = classes[np.argmin(np.abs(v[:, None] - classes[None]), 1)]
-    return np.mean(pred[mask] == ya[mask]), np.nanmean(np.abs(p0[mask] - ya[mask]))
+    pred = classes[np.argmin(np.abs(p0[:, None] - classes[None]), 1)].astype(float)
+    pred[~np.isfinite(p0)] = np.nan
+    return np.mean(pred[mask] == ya[mask]), np.mean(np.abs(p0[mask] - ya[mask]))
+
+
+for c in (3, 20, 100):
+    pool = np.flatnonzero(healthy & (cool == c))
+    final = np.flatnonzero(~healthy & (cool == c))
+    assert not np.intersect1d(pool, final).size
+    print(json.dumps({"cooler": c, "reference_pool_cycle_id": (pool + 1).tolist(), "test_cycle_id": (final + 1).tolist()}))
 
 
 print("healthy cycles per cooler:", {c: int((healthy & (cool == c)).sum()) for c in [3, 20, 100]})
@@ -78,12 +86,12 @@ print("healthy cycles per cooler:", {c: int((healthy & (cool == c)).sum()) for c
 p_nom = estimate(7.5 / 60, 0.0)
 print("\n[baseline] nominal Q=7.5 L/min, C=0 (no calibration):")
 for c in [3, 20, 100]:
-    a, e = score(p_nom, cool == c); print(f"   cooler {c}: acc {a:.3f}  MAE {e:5.1f} bar")
+    a, e = score(p_nom, (cool == c) & ~healthy); print(f"   cooler {c}: acc {a:.3f}  MAE {e:5.1f} bar")
 
 print("\n[S1] calibrate Q, C on healthy cycles of the OTHER two temperatures (zero target data):")
 for c in [3, 20, 100]:
     Q, C = calibrate(np.flatnonzero(healthy & (cool != c)))
-    p0 = estimate(Q, C); a, e = score(p0, cool == c)
+    p0 = estimate(Q, C); a, e = score(p0, (cool == c) & ~healthy)
     print(f"   target cooler {c}: Q={Q*60:.2f} L/min C={C*1000:.3f} mL/bar -> acc {a:.3f}  MAE {e:5.1f} bar")
 
 print("\n[S2] calibrate on k healthy cycles of the TARGET temperature only (10 random draws):")
@@ -94,7 +102,7 @@ for k in [3, 5, 20]:
         for r in range(10):
             rng = np.random.default_rng(r)
             cal = rng.choice(pool, min(k, len(pool)), replace=False)
-            p0 = estimate(*calibrate(cal)); m = (cool == c); m[cal] = False
+            p0 = estimate(*calibrate(cal)); m = (cool == c) & ~healthy
             r_acc.append(score(p0, m)[0])
         accs[c] = np.mean(r_acc)
     print(f"   k={k:2d}: c3 {accs[3]:.3f} c20 {accs[20]:.3f} c100 {accs[100]:.3f}  mean {np.mean(list(accs.values())):.3f}")
@@ -104,8 +112,8 @@ allp = np.full(len(P), np.nan)
 for c in [3, 20, 100]:
     Q, C = calibrate(np.flatnonzero(healthy & (cool == c)))
     p0 = estimate(Q, C); allp[cool == c] = p0[cool == c]
-    med = [np.nanmedian(p0[(cool == c) & (ya == a) & (pump == 0)]) for a in classes]
+    med = [np.nanmedian(p0[(cool == c) & ~healthy & (ya == a) & (pump == 0)]) for a in classes]
     medL = [np.nanmedian(p0[(cool == c) & (ya == a) & (pump == 2)]) for a in classes]
-    a_, e_ = score(p0, cool == c)
+    a_, e_ = score(p0, (cool == c) & ~healthy)
     print(f"   cooler {c}: Q={Q*60:.2f} C={C*1000:.3f} mL/bar | pump0: {np.round(med,1)} | pump2: {np.round(medL,1)} | acc {a_:.3f} MAE {e_:.1f}")
-np.save("p0_physcal.npy", allp)
+np.save("p0_physcal_audited.npy", allp)

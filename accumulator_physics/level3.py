@@ -11,13 +11,15 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import StratifiedKFold
 from sklearn.metrics import accuracy_score, f1_score
 
-f = np.load("feats.npz"); g = np.load("phys.npz"); h = np.load("p0.npz")
-W, I, In, y = f["W"], f["I"], f["In"], f["y"]
+from feat import FoldFeatures, impute_from_train
+
+features = FoldFeatures()
+g = np.load("phys.npz"); h = np.load("p0.npz")
+W, y = features.whole, features.y
 Kn = g["Kn"]; K = g["K"][:, [i for i, n in enumerate(Kn) if n.startswith("K|PS1")]]
-p0T = np.nan_to_num(h["p0_n1.4_Qnom_T"], nan=np.nanmedian(h["p0_n1.4_Qnom_T"]))
-p020 = np.nan_to_num(h["p0_n1.4_Qnom_20C"], nan=np.nanmedian(h["p0_n1.4_Qnom_20C"]))
-timing = np.array([n.split("|")[-1] in ("t10", "t90", "rise") for n in In])
-PHYS = np.c_[p0T, p020, h["T"], I[:, timing], K]
+def physics(tr):
+    return impute_from_train(np.c_[h["p0_n1.4_Qnom_T"], h["p0_n1.4_Qnom_20C"], h["T"],
+                                   features.timing(tr), K], tr)
 idx = np.arange(len(y))[:, None].astype(float)
 
 lab = y[:, :4]
@@ -50,9 +52,10 @@ def splits(name, yt):
         return [(np.flatnonzero(nfault <= 2), np.flatnonzero(nfault >= 3))]
 
 
-def run(X, yt, sp):
+def run(build, yt, sp):
     P = np.full(len(yt), -1.0); used = np.zeros(len(yt), bool)
     for tr, te in sp:
+        X = build(tr)
         P[te] = RandomForestClassifier(200, n_jobs=-1, random_state=0).fit(X[tr], yt[tr]).predict(X[te]); used[te] = True
     return accuracy_score(yt[used], P[used]), f1_score(yt[used], P[used], average="macro")
 
@@ -65,6 +68,7 @@ for cn, ci in comps:
     print(f"{'split':20s} {'cycle-index only':>18s} {'whole stats(187)':>18s} {'interval(1184)':>18s}" + (f" {'physics feats':>18s}" if cn == "accumulator" else ""))
     for lv in levels:
         sp = splits(lv, yt)
-        cols = [run(idx, yt, sp), run(W, yt, sp), run(I, yt, sp)]
-        if cn == "accumulator": cols.append(run(PHYS, yt, sp))
+        cols = [run(lambda tr: idx, yt, sp), run(lambda tr: W, yt, sp),
+                run(lambda tr: features.intervals(tr).to_numpy(), yt, sp)]
+        if cn == "accumulator": cols.append(run(physics, yt, sp))
         print(f"{lv:20s} " + " ".join(f"{a:8.3f}/{b:.3f}    " for a, b in cols), flush=True)

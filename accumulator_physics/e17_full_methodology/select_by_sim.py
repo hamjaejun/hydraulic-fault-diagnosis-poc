@@ -6,8 +6,12 @@ The earlier 'best per component' (chosen by ZeMA score) is printed only as an op
 Primary metric: macro-F1 (report section 2.4); accuracy, Spearman rho and detection AUC are also given.
 Run: python select_by_sim.py   -> prints markdown tables, writes select_by_sim.json"""
 import json, sys
+from common import OUTPUT_DIR, save_result
 sys.stdout.reconfigure(encoding="utf-8")
-T = json.load(open("tabular_results.json")); N = json.load(open("nn_results.json"))
+T = json.loads((OUTPUT_DIR / "tabular_results.json").read_text(encoding="utf-8"))
+N = json.loads((OUTPUT_DIR / "nn_results.json").read_text(encoding="utf-8"))
+if T.get("target_split") is None or T["target_split"] != N.get("target_split"):
+    raise ValueError("Selection requires audited runs with the same target split")
 COMPS = ["pump", "accumulator", "valve", "cooler"]
 VARS = ["pooled", "per-condition"]
 
@@ -32,7 +36,8 @@ def fmt(z):
     return f"{z['macroF1']:.2f} / {z['acc']:.2f} / {z['spearman']:+.2f} / {z['detect_AUC']:.2f}"
 
 
-res = {}
+res = {"selection_scope": "simulation circuit scores only",
+       "target_provenance": "previously inspected ZeMA; independent confirmation pending"}
 print("cell = macro-F1 / accuracy / Spearman rho / detection AUC   (ZeMA, all test cycles except the reference cycles)\n")
 
 # PRIMARY: one unified model for every component, fixed before looking at ZeMA.
@@ -68,4 +73,4 @@ for comp in COMPS:
     bf = max(rows, key=lambda r: r[2]["macroF1"]); ba = max(rows, key=lambda r: r[2]["acc"])
     res.setdefault("posthoc", {})[comp] = dict(by_F1=[bf[0], bf[1], bf[2]], by_acc=[ba[0], ba[1], ba[2]])
     print(f"| {comp} | {bf[0]}, {bf[1]}: F1 {bf[2]['macroF1']:.2f} (acc {bf[2]['acc']:.2f}) | {ba[0]}, {ba[1]}: acc {ba[2]['acc']:.2f} (F1 {ba[2]['macroF1']:.2f}) |")
-json.dump(res, open("select_by_sim.json", "w"), indent=1, default=float)
+save_result(res, "select_by_sim.json")

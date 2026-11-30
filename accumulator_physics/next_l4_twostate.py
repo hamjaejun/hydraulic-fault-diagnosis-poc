@@ -8,14 +8,17 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import accuracy_score
 
-f = np.load("feats.npz"); g = np.load("phys.npz"); h = np.load("p0.npz")
-W, I, In, y = f["W"], f["I"], f["In"], f["y"]
+from feat import FoldFeatures, impute_from_train
+
+features = FoldFeatures()
+g = np.load("phys.npz"); h = np.load("p0.npz")
+W, y = features.whole, features.y
 Kn = g["Kn"]; K = g["K"][:, [i for i, n in enumerate(Kn) if n.startswith("K|PS1")]]
 T = h["T"]
-p0T = np.nan_to_num(h["p0_n1.4_Qnom_T"], nan=np.nanmedian(h["p0_n1.4_Qnom_T"]))
-p020 = np.nan_to_num(h["p0_n1.4_Qnom_20C"], nan=np.nanmedian(h["p0_n1.4_Qnom_20C"]))
-timing = np.array([n.split("|")[-1] in ("t10", "t90", "rise") for n in In])
-PHYS = np.c_[p0T, p020, T, I[:, timing], K]
+p0T = h["p0_n1.4_Qnom_T"]
+raw_p020 = h["p0_n1.4_Qnom_20C"]
+interval = lambda tr: features.intervals(tr).to_numpy()
+physics = lambda tr: impute_from_train(np.c_[p0T, raw_p020, T, features.timing(tr), K], tr)
 idx = np.arange(len(y))[:, None].astype(float)
 cool, ya = y[:, 0], y[:, 3]
 classes = np.array([90, 100, 115, 130])
@@ -25,9 +28,15 @@ rf = lambda s=0: RandomForestClassifier(200, n_jobs=-1, random_state=s)
 print("== A. L4 leave-one-cooler-out: accuracy per held-out cooler (c3 / c20 / c100) and mean ==")
 for cn, ci in [("valve", 1), ("pump", 2), ("accumulator", 3)]:
     yt = y[:, ci]
-    sets = [("cycle-index", idx), ("whole(187)", W), ("interval(1184)", I)] + ([("physics", PHYS)] if ci == 3 else [])
-    for nm, X in sets:
-        r = [accuracy_score(yt[cool == c], rf().fit(X[cool != c], yt[cool != c]).predict(X[cool == c])) for c in [3, 20, 100]]
+    sets = [("cycle-index", lambda tr: idx), ("whole(187)", lambda tr: W), ("interval(1184)", interval)]
+    if ci == 3:
+        sets.append(("physics", physics))
+    for nm, build in sets:
+        r = []
+        for c in (3, 20, 100):
+            tr = cool != c
+            X = build(tr)
+            r.append(accuracy_score(yt[~tr], rf().fit(X[tr], yt[tr]).predict(X[~tr])))
         print(f"  {cn:11s} {nm:15s} " + " / ".join(f"{v:.3f}" for v in r) + f"   mean {np.mean(r):.3f}", flush=True)
 
 print("\n== B. two-state calibration at the unseen temperature (k cycles at 130 bar + k at 90 bar) ==")
@@ -38,11 +47,15 @@ methods = ["physics, source-calibrated (k=0)", "physics, 2-point target-only", "
 res = {m: {k: [] for k in ks} for m in methods}
 for c in [3, 20, 100]:
     src = np.flatnonzero(cool != c); tgt = np.flatnonzero(cool == c)
+    p020 = impute_from_train(raw_p020, src)
+    reserve = np.random.default_rng(123)
+    pools = [reserve.choice(tgt[ya[tgt] == grade], max(ks), replace=False) for grade in (130, 90)]
+    te = np.setdiff1d(tgt, np.concatenate(pools)); mid = np.isin(ya[te], [100, 115])
     for k in ks:
         for r in range(20):
             rng = np.random.default_rng(r)
-            anc = np.r_[rng.choice(tgt[ya[tgt] == 130], k, replace=False), rng.choice(tgt[ya[tgt] == 90], k, replace=False)]
-            te = np.setdiff1d(tgt, anc); mid = np.isin(ya[te], [100, 115])
+            anc = np.concatenate([rng.choice(pool, k, replace=False) for pool in pools])
+            assert not np.intersect1d(te, anc).size
             preds = {
                 methods[0]: nearest(LinearRegression().fit(p020[src, None], ya[src]).predict(p020[te, None])),
                 methods[1]: nearest(LinearRegression().fit(p020[anc, None], ya[anc]).predict(p020[te, None])),
@@ -50,8 +63,9 @@ for c in [3, 20, 100]:
                                     sample_weight=np.r_[np.ones(len(src)), np.full(len(anc), len(src) / len(anc) / 2)]).predict(p020[te, None])),
             }
             if r < 3:  # RF is slow; fewer repeats
-                for m, X in [(methods[3], I), (methods[4], PHYS)]:
+                for m, build in [(methods[3], interval), (methods[4], physics)]:
                     tr = np.r_[src, anc]
+                    X = build(tr)
                     preds[m] = rf(r).fit(X[tr], ya[tr]).predict(X[te])
             for m, p in preds.items():
                 res[m][k].append((c, accuracy_score(ya[te], p), accuracy_score(ya[te][mid], p[mid])))

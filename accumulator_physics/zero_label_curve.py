@@ -1,6 +1,7 @@
 """Zero-target-data check: the only adaptation to the unseen temperature is the physics (gas-temperature correction
 to 20 C using measured oil temperature). Source-calibrated mapping p0_hat -> bar of different shapes."""
 import numpy as np
+from feat import impute_from_train
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import accuracy_score
@@ -8,10 +9,10 @@ f = np.load("feats.npz"); h = np.load("p0.npz"); y = f["y"]
 cool, ya = y[:, 0], y[:, 3]; classes = np.array([90, 100, 115, 130]); T = h["T"]
 near = lambda v: classes[np.argmin(np.abs(v[:, None] - classes[None]), 1)]
 for key in ["p0_n1.4_Qnom_20C", "p0_n1.4_Qnom_T"]:
-    p = np.nan_to_num(h[key], nan=np.nanmedian(h[key]))
     rows = {}
     for c in [3, 20, 100]:
         s, t = cool != c, cool == c
+        p = impute_from_train(h[key], s)
         med = np.array([np.median(p[s & (ya == a)]) for a in classes])
         preds = {
             "linear": near(LinearRegression().fit(p[s, None], ya[s]).predict(p[t, None])),

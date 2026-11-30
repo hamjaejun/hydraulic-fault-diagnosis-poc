@@ -5,14 +5,14 @@
  ZeMA : train on all sim circuits (early stopping on 20 % held-out sim circuits), adapt with ZeMA healthy cycles only
         (residual signals / aligned node features use the ZeMA healthy reference), test once on the other ZeMA cycles.
 Run: python nn.py"""
-import sys, json, time, numpy as np, torch, torch.nn as nn, warnings
+import os, sys, json, time, numpy as np, torch, torch.nn as nn, warnings
 from sklearn.metrics import r2_score
 from common import *
+from label_scaling import fit_label_scale, masked_mse
 warnings.filterwarnings("ignore"); sys.stdout.reconfigure(encoding="utf-8")
-torch.set_num_threads(8); rng = np.random.default_rng(0); t0 = time.time()
+torch.set_num_threads(int(os.environ.get("HYD_TORCH_THREADS", "8"))); rng = np.random.default_rng(0); t0 = time.time()
 SIM = load_sim(rng); REAL = load_real(rng); s, r = SIM["sig"], REAL["sig"]
 Ys = np.stack([SIM["Y"][c] for c in COMPS], 1)                      # (N, 4) physical severities
-MU, SD = np.nanmean(Ys, 0), np.nanstd(Ys, 0)
 circ_all = np.unique(SIM["sys"]); outer = {c: i % 5 for i, c in enumerate(np.random.default_rng(0).permutation(circ_all))}
 ofold = np.array([outer[c] for c in SIM["sys"]])
 
@@ -92,26 +92,41 @@ class GNN(nn.Module):
         return torch.stack(out, 1)
 
 
-def train(make, batches_fn, tr_idx, va_idx, targets, epochs=40, patience=6, lr=2e-3, seed=0):
+def train(make, batches_fn, tr_idx, va_idx, targets, run_id, epochs=40, patience=6, lr=2e-3, seed=0):
     torch.manual_seed(seed); m = make(); opt = torch.optim.Adam(m.parameters(), lr=lr, weight_decay=1e-4)
-    Yn = torch.tensor(np.nan_to_num((Ys - MU) / SD)[:, targets], dtype=torch.float32)
+    labels = Ys[:, targets]
+    mean, scale = fit_label_scale(labels[tr_idx])
+    Yn = torch.tensor((labels - mean) / scale, dtype=torch.float32)
+    if not Yn[va_idx].isfinite().any():
+        raise ValueError("Early stopping requires observed validation labels")
     best, state, wait = np.inf, None, 0; g = np.random.default_rng(seed)
     for ep in range(epochs):
         m.train()
         for b in np.array_split(g.permutation(tr_idx), max(1, len(tr_idx) // 128)):
-            opt.zero_grad(); loss = ((m(*batches_fn(b)) - Yn[b]) ** 2).mean(); loss.backward(); opt.step()
+            if not Yn[b].isfinite().any():
+                continue
+            opt.zero_grad()
+            loss = masked_mse(m(*batches_fn(b)), Yn[b])
+            loss.backward(); opt.step()
         m.eval()
-        with torch.no_grad(): lv = float(((m(*batches_fn(va_idx)) - Yn[va_idx]) ** 2).mean())
+        with torch.no_grad(): lv = float(masked_mse(m(*batches_fn(va_idx)), Yn[va_idx]))
         if lv < best - 1e-4: best, state, wait = lv, {k: v.clone() for k, v in m.state_dict().items()}, 0
         else:
             wait += 1
             if wait > patience: break
-    m.load_state_dict(state); m.eval(); return m
+    m.load_state_dict(state)
+    m.eval()
+    normalization.append({"fit": run_id, "targets": [COMPS[i] for i in targets], "mean": mean.tolist(),
+                          "scale": scale.tolist(), "train_circuits": np.unique(SIM["sys"][tr_idx]).tolist(),
+                          "validation_circuits": np.unique(SIM["sys"][va_idx]).tolist(),
+                          "observed_train_labels": np.isfinite(labels[tr_idx]).sum(0).tolist()})
+    return m, mean, scale
 
 
-def predict(m, batches_fn, idx, targets):
+def predict(fitted, batches_fn, idx):
+    m, mean, scale = fitted
     with torch.no_grad(): out = torch.cat([m(*batches_fn(b)) for b in np.array_split(idx, max(1, len(idx) // 512))]).numpy()
-    return out * SD[targets] + MU[targets]
+    return out * scale + mean
 
 
 def split_val(idx, seed):
@@ -119,7 +134,9 @@ def split_val(idx, seed):
     va = np.isin(SIM["sys"][idx], va_c); return idx[~va], idx[va]
 
 
-res = {"sim": {}, "zema": {}, "gnn_lotopo": {}}
+normalization = []
+res = {"sim": {}, "zema": {}, "gnn_lotopo": {}, "label_normalization": normalization,
+       "target_split": REAL["target_split"]}
 heldout = np.flatnonzero(ofold == 0); pool = np.flatnonzero(ofold != 0); everything = np.arange(SIM["N"])
 ZVARS = ["pooled", "per-condition"]
 
@@ -135,7 +152,7 @@ def sim_report(name, pred, targets, idx):
 def zema_report(name, pred_fn, targets):
     for var in ZVARS:
         grp = REAL["cool"] if var == "per-condition" else np.zeros(REAL["R"]); ref = REAL["refs"][var]
-        P = pred_fn(grp, ref); test = ~ref
+        P = pred_fn(grp, ref); test = REAL["test"]
         for j, c in enumerate(targets):
             comp = COMPS[c]
             if var == "per-condition" and comp == "cooler": continue
@@ -151,36 +168,36 @@ for mode in ["raw", "residual"]:
     bf = lambda b: (Xt[b], St[b])
     configs = [(f"CNN-MT-{mode}", [0, 1, 2, 3])] + ([(f"CNN-ST-{mode}-{COMPS[c]}", [c]) for c in range(4)] if mode == "residual" else [])
     for name, targets in configs:
-        tr, va = split_val(pool, 1); m = train(lambda: CNN(len(targets)), bf, tr, va, targets)
-        sim_report(name, predict(m, bf, heldout, targets), targets, heldout)
-        tr, va = split_val(everything, 2); m = train(lambda: CNN(len(targets)), bf, tr, va, targets)
+        tr, va = split_val(pool, 1); m = train(lambda: CNN(len(targets)), bf, tr, va, targets, f"{name}|circuit-fold-0")
+        sim_report(name, predict(m, bf, heldout), targets, heldout)
+        tr, va = split_val(everything, 2); m = train(lambda: CNN(len(targets)), bf, tr, va, targets, f"{name}|real-transfer")
 
         def pf(grp, ref, m=m, targets=targets, mode=mode):
             Xr, Sr = inputs("real", mode, grp, ref); Xr_t, Sr_t = torch.tensor(Xr), torch.tensor(Sr)
-            return predict(m, lambda b: (Xr_t[b], Sr_t[b]), np.arange(REAL["R"]), targets)
+            return predict(m, lambda b: (Xr_t[b], Sr_t[b]), np.arange(REAL["R"]))
         zema_report(name, pf, targets); print(f"  [{time.time() - t0:.0f}s]", flush=True)
-        json.dump(res, open("nn_results.json", "w"), indent=1, default=float)
+        save_result(res, "nn_results.json")
 
 # ------------------------------------------------------------------ GNN vs no-graph
 H, A, M, T = node_features("sim", SIM["sys"], SIM["ref"], SIM["topo"])
 Ht, At, Mt, Tt = map(torch.tensor, (H, A, M, T)); bfg = lambda b: (Ht[b], At[b], Mt[b], Tt[b])
 for use_graph in [True, False]:
     name = "GNN" if use_graph else "NodeMLP(no graph)"
-    tr, va = split_val(pool, 1); m = train(lambda: GNN(use_graph), bfg, tr, va, [0, 1, 2, 3])
-    sim_report(name, predict(m, bfg, heldout, [0, 1, 2, 3]), [0, 1, 2, 3], heldout)
+    tr, va = split_val(pool, 1); m = train(lambda: GNN(use_graph), bfg, tr, va, [0, 1, 2, 3], f"{name}|circuit-fold-0")
+    sim_report(name, predict(m, bfg, heldout), [0, 1, 2, 3], heldout)
     for tp in range(4):                                  # leave-one-topology-out
         te = np.flatnonzero(SIM["topo"] == tp); trp = np.flatnonzero(SIM["topo"] != tp); tr, va = split_val(trp, 3)
-        mm = train(lambda: GNN(use_graph), bfg, tr, va, [0, 1, 2, 3]); P = predict(mm, bfg, te, [0, 1, 2, 3])
+        mm = train(lambda: GNN(use_graph), bfg, tr, va, [0, 1, 2, 3], f"{name}|topology-{tp}"); P = predict(mm, bfg, te)
         out = {}
         for j, comp in enumerate(COMPS):
             ok = np.isfinite(SIM["Y"][comp][te]) & ~SIM["ref"][te]; out[comp] = float(r2_score(SIM["Y"][comp][te][ok], P[ok, j]))
         res["gnn_lotopo"][f"{name}|T{tp}"] = out
         print(f"  leave-topology-out {name:18s} T{tp}: " + " ".join(f"{k} {v:.3f}" for k, v in out.items()), flush=True)
-    tr, va = split_val(everything, 2); m = train(lambda: GNN(use_graph), bfg, tr, va, [0, 1, 2, 3])
+    tr, va = split_val(everything, 2); m = train(lambda: GNN(use_graph), bfg, tr, va, [0, 1, 2, 3], f"{name}|real-transfer")
 
     def pfg(grp, ref, m=m):
         Hr, Ar, Mr, Tr = map(torch.tensor, node_features("real", grp, ref, np.zeros(REAL["R"], int)))
-        return predict(m, lambda b: (Hr[b], Ar[b], Mr[b], Tr[b]), np.arange(REAL["R"]), [0, 1, 2, 3])
+        return predict(m, lambda b: (Hr[b], Ar[b], Mr[b], Tr[b]), np.arange(REAL["R"]))
     zema_report(name, pfg, [0, 1, 2, 3]); print(f"  [{time.time() - t0:.0f}s]", flush=True)
-    json.dump(res, open("nn_results.json", "w"), indent=1, default=float)
+    save_result(res, "nn_results.json")
 print(f"done {time.time() - t0:.0f}s")

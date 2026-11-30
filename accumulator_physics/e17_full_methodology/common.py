@@ -1,10 +1,18 @@
 """Shared data / feature / alignment code for the full methodology run (sim v2 -> ZeMA). Identical feature code for sim and real.
 Methodology steps: 1 preprocessing (role-based sensors), 2 representations (stats / physics / signals), 4a healthy-reference alignment."""
 import os, json, numpy as np
+from pathlib import Path
+import hashlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIMD = os.environ.get("HYD_SIM_DATA", os.path.join(HERE, "..", "generator_v2")); DATAD = os.environ.get("HYD_DATA_DIR", "data")
 SIMF = os.path.join(SIMD, "sim_v2.npz"); REALF = os.path.join(DATAD, "hyd.npz")
 COMPS = ["pump", "accumulator", "valve", "cooler"]
+OUTPUT_DIR = Path(os.environ.get("HYD_AUDIT_OUTPUT", "results/integration_audit/e17"))
+
+
+def save_result(result, filename):
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    (OUTPUT_DIR / filename).write_text(json.dumps(result, indent=1, default=float), encoding="utf-8")
 SEG = [(10, 90), (100, 900), (940, 1000), (1100, 1800), (2100, 2800), (3100, 3800), (4100, 4800), (5100, 5900)]
 PHYS_NAMES = ["p0_est", "leak_frac", "valve_d25", "valve_d90", "cool_frac", "oil_T"]
 PHYS_KIND = ["ratio", "diff", "diff", "diff", "ratio", "diff"]
@@ -64,11 +72,18 @@ def load_sim(rng):
     """main sim cycles + 20 commissioning (all-healthy) cycles per circuit; the commissioning cycles are the healthy reference
     of each circuit (the 'normal operating data of a new system' the methodology assumes)."""
     A, B = np.load(SIMF), np.load(COMMF)
+    for key in ("circuit_spec_json", "graph_json"):
+        if str(A[key]) != str(B[key]):
+            raise ValueError(f"Commissioning {key} differs from the simulated evaluation catalog")
+    if set(A["circuit_uid"]) != set(B["circuit_uid"]):
+        raise ValueError("Every realized circuit needs separate commissioning cycles")
     cat = lambda k: np.concatenate([A[k], B[k]])
     N = len(A["topology"]) + len(B["topology"])
     sys_id = cat("circuit_uid"); topo = cat("topology")
     ref = np.r_[np.zeros(len(A["topology"]), bool), np.ones(len(B["topology"]), bool)]
     healthy = ~cat("lab_acc_fault") & ~cat("lab_pump_fault") & ~cat("lab_valve_fault") & ~cat("lab_cooler_fault")
+    if not healthy[ref].all() or any(B[key].any() for key in ("lab_accB_fault", "lab_valveB_fault")):
+        raise ValueError("Commissioning archive contains a fault")
     sig = {k: cat(k).astype(float) for k in ["PS1", "PS2", "FS1", "TS", "CP", "EPS", "PS3"]}
     spec = (cat("spec_Q_nom_lpm"), cat("spec_V0_nom_L"), cat("spec_p_relief_bar"))
     Y = {"pump": cat("lab_pump_leak_d_mm") / np.sqrt(spec[0] / 7.5), "accumulator": cat("lab_acc_ratio"),
@@ -102,21 +117,41 @@ def load_real(rng):
             refs["per-condition"][rng.choice(k, 20, replace=False)] = True
         else:   # cooler 3 %: every healthy cycle lies in the warm-up run (cycles 0-332) -> use the 20 latest (most warmed-up) ones
             refs["per-condition"][np.flatnonzero(h3 & (cool == c))[-20:]] = True
-    return dict(sig=sig, spec=spec, y=y, cool=cool, stable=stable, refs=refs, h3=h3, h4=h4, R=R)
+    pooled_candidates = np.flatnonzero(h4 & stable)
+    calibration = np.array([], dtype=int)
+    calibration_path = os.environ.get("HYD_CALIBRATION_MANIFEST")
+    if calibration_path:
+        calibration = np.asarray(json.loads(Path(calibration_path).read_text(encoding="utf-8"))["calib_cycles"], dtype=int)
+        if np.any((calibration < 0) | (calibration >= R)) or not h3[calibration].all():
+            raise ValueError("Calibration manifest must contain valid zero-based normal reference rows")
+    reserved = np.union1d(np.r_[pooled_candidates, calibration], np.flatnonzero(refs["per-condition"]))
+    test = ~np.isin(np.arange(R), reserved)
+    identities = {"cycle_id_base": 1, "calibration": (calibration + 1).tolist(),
+                  "pooled_candidates": (pooled_candidates + 1).tolist(),
+                  "references": {arm: (np.flatnonzero(mask) + 1).tolist() for arm, mask in refs.items()},
+                  "test": (np.flatnonzero(test) + 1).tolist(),
+                  "profile_sha256": hashlib.sha256(y.tobytes()).hexdigest()}
+    assert not any(np.any(mask & test) for mask in refs.values())
+    assert not test[calibration].any()
+    return dict(sig=sig, spec=spec, y=y, cool=cool, stable=stable, refs=refs, h3=h3, h4=h4, R=R,
+                test=test, target_split=identities, pooled_candidates=pooled_candidates)
 
 
 def zema_score(pred, comp, y, test):
     from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
     from scipy.stats import spearmanr
     col, classes, sev = ZEMA_MAP[comp]; classes, sev = np.array(classes), np.array(sev)
-    test = test & np.isfinite(pred); n_bad = int((~np.isfinite(pred)).sum())
-    if n_bad: print(f"    [warning] {n_bad} non-finite predictions ({comp}) excluded from scoring", flush=True)
     yt = y[test, col]; p = pred[test]
-    pc = classes[np.argmin(np.abs(p[:, None] - sev[None]), 1)]
+    finite = np.isfinite(p)
+    pc = np.full(len(p), -1, dtype=int)
+    pc[finite] = classes[np.argmin(np.abs(p[finite, None] - sev[None]), 1)]
     true_sev = sev[np.array([list(classes).index(v) for v in yt])]
     faulty = yt != HEALTHY_CLASS[comp]; hs = -p if comp in ("accumulator", "cooler") else p
-    out = dict(acc=float(accuracy_score(yt, pc)), macroF1=float(f1_score(yt, pc, average="macro")),
-               spearman=float(spearmanr(p, true_sev)[0]), detect_AUC=float(roc_auc_score(faulty, hs)) if faulty.any() and (~faulty).any() else np.nan,
+    out = dict(acc=float(accuracy_score(yt, pc)), macroF1=float(f1_score(yt, pc, labels=classes, average="macro", zero_division=0)),
+               n_evaluation=len(p), n_nonfinite=int((~finite).sum()),
+               spearman=float(spearmanr(p, true_sev)[0]) if finite.all() else np.nan,
+               detect_AUC=float(roc_auc_score(faulty, hs)) if finite.all() and faulty.any() and (~faulty).any() else np.nan,
                per_class={int(c): float(np.mean(pc[yt == c] == c)) for c in classes})
-    if comp == "accumulator": out["MAE_bar"] = float(np.mean(np.abs(yt - p * 130)))
+    if comp == "accumulator":
+        out["MAE_bar"] = float(np.mean(np.abs(yt - p * 130))) if finite.all() else np.nan
     return out

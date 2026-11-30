@@ -5,6 +5,9 @@ Each result is the mean over 3 seeds (seed std shown). The held-out cooler condi
 Run from 1122POC/00_공통데이터."""
 import numpy as np, json, warnings, time, sys, itertools
 import torch, torch.nn as nn
+import os
+from pathlib import Path
+from feat import FoldFeatures, impute_from_train
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 from sklearn.model_selection import train_test_split
@@ -14,15 +17,16 @@ torch.set_num_threads(1)   # tiny matrices: 1 thread is faster than 8
 COMPS = sys.argv[1].split(",") if len(sys.argv) > 1 else ["accumulator", "valve", "pump"]
 rng0 = np.random.default_rng(0)
 
-f = np.load("feats.npz"); h = np.load("p0.npz"); d = np.load("hyd.npz")
-I, y = f["I"].astype(float), f["y"]
+features = FoldFeatures()
+h = np.load("p0.npz"); d = features.raw
+y = features.y
 cool, valve, pump, acc = y[:, 0], y[:, 1], y[:, 2], y[:, 3]
 T = d["TS1"][:, :2].mean(1).astype(float)
-P0 = np.nan_to_num(h["p0_n1.4_Qnom_20C"], nan=np.nanmedian(h["p0_n1.4_Qnom_20C"]))
+P0 = h["p0_n1.4_Qnom_20C"]
 FS1, PS2 = d["FS1"].astype(float), d["PS2"].astype(float)
 LEAK = 1 - FS1[:, 300:380].mean(1) / 7.5
 DELAY = 9.0 + np.argmax(PS2[:, 900:] > 50, 1) / 100 - 9.32
-PHYS = np.c_[P0, LEAK, DELAY, T]
+PHYS_RAW = np.c_[P0, LEAK, DELAY, T]
 healthy = (acc == 130) & (valve == 100) & (pump == 0)
 LAB = {"accumulator": acc, "valve": valve, "pump": pump}
 
@@ -33,7 +37,7 @@ def folds():  # identical to course_pipeline.py (same rng0 draw order)
         combo = acc[src] * 1000 + valve[src] * 10 + pump[src]
         tr, va = train_test_split(src, test_size=0.25, random_state=0, stratify=combo)
         ad = rng0.choice(tst[healthy[tst]], min(20, healthy[tst].sum()), replace=False)
-        yield c, tr, va, tst, ad
+        yield c, tr, va, np.setdiff1d(tst, ad), ad
 
 
 FOLDS = list(folds())
@@ -44,8 +48,10 @@ def adapt(Xs, idx_ref_src, X_tgt, idx_ad):
 
 
 def featset(name, tr, d_pca=None):
+    PHYS = impute_from_train(PHYS_RAW, tr)
     if name == "physics":
         sc = StandardScaler().fit(PHYS[tr]); return lambda X: sc.transform(X), PHYS
+    I = features.intervals(tr).to_numpy()
     sc = StandardScaler().fit(I[tr]); pca = PCA(d_pca, random_state=0).fit(sc.transform(I[tr]))
     if name == "stats":
         return lambda X: pca.transform(sc.transform(X)), I
@@ -103,7 +109,7 @@ for comp, lab in LAB.items():
                             if best is None or s > best[0]: best = (s, pr, tf, Xall, dd, cfg)
                     _, pr, tf, Xall, dd, cfg = best; chosen.append((c, dd, cfg))
                     for adp in ([False, True] if fsname != "stats" else [False]):
-                        te = np.setdiff1d(tst, ad) if adp else tst
+                        te = tst
                         Xte = adapt(Xall, tr[healthy[tr]], Xall, ad)[te] if adp else Xall[te]
                         p = pr(tf(Xte)); rows[adp].append((f1_score(yi[te], p, average="macro"), accuracy_score(yi[te], p)))
                 for adp in rows:
@@ -115,5 +121,8 @@ for comp, lab in LAB.items():
                                 fold_acc=ps[:, 2:].mean(0).tolist(), chosen=[(c, dd, {k: list(v) if isinstance(v, tuple) else v for k, v in cfg.items()}) for c, dd, cfg in chosen])
                 print(f"  {comp:11s} {fsname:8s} {cname + ('+adapt' if adp else ''):19s} macro-F1 {ps[:, 0].mean():.3f} acc {ps[:, 1].mean():.3f} "
                       f"(seed sd {ps[:, 1].std():.3f})  folds " + " / ".join(f"{v:.2f}" for v in ps[:, 2:].mean(0)) + f"   [{time.time() - t0:.0f}s]", flush=True)
-json.dump(out, open(rf"..\E13_수업방법론_기본모델\results_torch_mlp_{'_'.join(COMPS)}.json", "w"), indent=1, default=str)
+destination = Path(os.environ.get("HYD_COURSE_MLP_OUTPUT", "course_mlp_audited.json"))
+destination.parent.mkdir(parents=True, exist_ok=True)
+with destination.open("x", encoding="utf-8") as stream:
+    json.dump(out, stream, indent=1, default=str)
 print("saved results_torch_mlp.json")

@@ -1,6 +1,7 @@
 """[4] diagnosis: why the physics regression collapsed. Per-fold errors, feature ranges per condition, and the
 physically motivated input sets (p0 only / p0 + T). Same split and alpha selection as course_pipeline.py. Run from 00_공통데이터."""
 import numpy as np, warnings
+from feat import impute_from_train
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression, Ridge, Lasso, ElasticNet
@@ -9,7 +10,7 @@ warnings.filterwarnings("ignore")
 f = np.load("feats.npz"); h = np.load("p0.npz"); d = np.load("hyd.npz"); y = f["y"]
 cool, acc = y[:, 0], y[:, 3]
 T = d["TS1"][:, :2].mean(1)
-P0 = np.nan_to_num(h["p0_n1.4_Qnom_20C"], nan=np.nanmedian(h["p0_n1.4_Qnom_20C"]))
+P0 = h["p0_n1.4_Qnom_20C"]
 LEAK = 1 - d["FS1"][:, 300:380].mean(1) / 7.5
 DELAY = 9.0 + np.argmax(d["PS2"][:, 900:] > 50, 1) / 100 - 9.32
 print("feature median [5th-95th pct] per cooler condition")
@@ -29,11 +30,12 @@ for sn, X in sets.items():
         for c in [3, 20, 100]:
             src = np.flatnonzero(cool != c); te = np.flatnonzero(cool == c)
             tr, va = train_test_split(src, test_size=0.25, random_state=0, stratify=acc[src])
-            sc = StandardScaler().fit(X[tr]); best = None
+            Xfold = impute_from_train(X, tr)
+            sc = StandardScaler().fit(Xfold[tr]); best = None
             for a in grid:
-                m = mk(a).fit(sc.transform(X[tr]), acc[tr]); s = mean_absolute_error(acc[va], m.predict(sc.transform(X[va])))
+                m = mk(a).fit(sc.transform(Xfold[tr]), acc[tr]); s = mean_absolute_error(acc[va], m.predict(sc.transform(Xfold[va])))
                 if best is None or s < best[0]: best = (s, m)
-            p = best[1].predict(sc.transform(X[te]))
+            p = best[1].predict(sc.transform(Xfold[te]))
             rows.append((r2_score(acc[te], p), mean_absolute_error(acc[te], p), np.sqrt(mean_squared_error(acc[te], p)),
                          np.mean(classes[np.argmin(np.abs(p[:, None] - classes[None]), 1)] == acc[te])))
         r = np.array(rows)

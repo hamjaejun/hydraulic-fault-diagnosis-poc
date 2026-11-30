@@ -19,6 +19,9 @@ Sensors (common roles): PS1 pump/accumulator node, PS2 main load node, FS1 main 
   CP cooling power [kW], EPS motor input power [W]; PS3 = topology-specific third pressure (zeros if absent, mask stored).
 Usage: python gen_v2.py --per-topology 20 --per 200 --seed 0 --out sim_v2.npz"""
 import argparse, os, sys, time, json, numpy as np
+from hashlib import sha256
+from pathlib import Path
+from uuid import uuid4
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "generator_v1")); sys.path.insert(0, HERE)
@@ -123,21 +126,37 @@ def main():
     else:
         jobs = [(C,) + sample_cycle(rng, C) for C in circ for _ in range(a.per)]
     t0 = time.time(); done = [0]
+    run_tag = uuid4().hex[:10]
 
     def run(ij):
         i, (C, par, lab) = ij
         try:
-            out = simulate(TOPO[C["topo"]], f"g{a.seed}_{i}", **{k: f"{float(v):.6g}" for k, v in par.items()})
-        except RuntimeError:
-            out = None
+            out = simulate(TOPO[C["topo"]], f"g{run_tag}_{i}", **{k: f"{float(v):.6g}" for k, v in par.items()})
+            for name, values in out.items():
+                if not np.isfinite(values).all():
+                    raise RuntimeError(f"non-finite {name} samples")
+            error = None
+        except RuntimeError as exc:
+            out, error = None, str(exc).strip().splitlines()[-1][:200] if str(exc).strip() else "simulation failed"
         done[0] += 1
         if done[0] % 2000 == 0: print(f"  {done[0]}/{len(jobs)} cycles, {time.time() - t0:.0f}s", flush=True)
-        return out
+        return out, error
 
     with ThreadPoolExecutor(a.threads) as ex:
-        res = list(ex.map(run, enumerate(jobs)))
+        entries = list(ex.map(run, enumerate(jobs)))
+    res = [out for out, _ in entries]
     ok = np.array([r is not None for r in res]); print(f"simulated {ok.sum()}/{len(jobs)} ok in {time.time() - t0:.0f}s; failures per topology:",
                                                         {t: int(sum((not o) and C['topo'] == t for o, (C, _, _) in zip(ok, jobs))) for t in TOPO})
+    manifest = {"seed": a.seed, "commissioning": a.healthy_only, "attempted": len(jobs), "succeeded": int(ok.sum()),
+                "catalog_sha256": sha256(json.dumps(circ, default=float).encode()).hexdigest(),
+                "failures": [{"job": i, "circuit_uid": int(jobs[i][0]["uid"]),
+                              "topology": int(jobs[i][0]["topo"]), "reason": error}
+                             for i, (_, error) in enumerate(entries) if error is not None]}
+    destination = Path(a.out)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.with_suffix(".manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    if not ok.any():
+        raise RuntimeError("All simulator jobs failed; inspect the generation manifest")
     keep = [j for j, o in zip(jobs, ok) if o]; res = [r for r in res if r is not None]; n = len(keep)
     g = np.random.default_rng(a.seed + 1)
     PS1 = np.zeros((n, 6000), np.float32); PS2 = np.zeros_like(PS1); PS3 = np.zeros_like(PS1); FS1 = np.zeros((n, 600), np.float32)

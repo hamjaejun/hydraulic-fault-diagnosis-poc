@@ -1,20 +1,32 @@
 """Digital-twin calibration of the ZeMA circuit from HEALTHY real cycles only (accumulator 130, valve 100, pump 0)
-+ rig specs. No faulty real cycle is used. Fitted (bounded): Q, V0_eff, V_line, dpV10_nom, dpV10_c, t_cmd, load offset.
++ rig specs. The optional known-condition arm uses three Cooler state groups. Fitted (bounded): Q, V0_eff, V_line, dpV10_nom, dpV10_c, t_cmd, load offset.
 Fixed by physics/spec: n = 1.4, precharge 130 bar (fill at 20 C, gas follows oil temperature), relief 191.5 bar.
 Saves healthy_twin.json and the list of real healthy cycles used (excluded from all later tests)."""
 import os
+import argparse
+from pathlib import Path
 import numpy as np, sys, json
 from scipy.optimize import minimize
 sys.path.insert(0, os.environ.get("HYD_SIM_DIR", "."))
 from cycle_tools import simulate_cycle
-D = os.environ.get("HYD_SIM_DIR", ".")
-d = np.load(os.environ.get("HYD_DATA_DIR", ".") + r"\hyd.npz"); y = np.load(os.environ.get("HYD_DATA_DIR", ".") + r"\feats.npz")["y"]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--known-cooler-condition", action="store_true")
+parser.add_argument("--output", required=True, type=Path)
+args = parser.parse_args()
+d = np.load(Path(os.environ.get("HYD_DATA_DIR", ".")) / "hyd.npz"); y = d["profile"]
 healthy = np.flatnonzero((y[:, 3] == 130) & (y[:, 1] == 100) & (y[:, 2] == 0))
-rng = np.random.default_rng(0); calib = np.sort(rng.choice(healthy, 60, replace=False))   # 60 healthy cycles for calibration
+if not args.known_cooler_condition:
+    healthy = healthy[y[healthy, 0] == 100]
+rng = np.random.default_rng(0)
+calib = np.sort(rng.choice(healthy, min(60, len(healthy)), replace=False))
+if not len(calib):
+    raise ValueError("A verified normal reference pool is required")
 T = d["TS1"][:, :2].mean(1)
 groups = []
-for c in [100, 20, 3]:
+for c in ([100, 20, 3] if args.known_cooler_condition else [100]):
     m = calib[y[calib, 0] == c]
+    if not len(m):
+        raise ValueError(f"No calibration references for Cooler {c}")
     groups.append(dict(T=float(np.median(T[m])), PS1=d["PS1"][m].mean(0), PS2=d["PS2"][m].mean(0), FS1=d["FS1"][m].mean(0), n=len(m)))
     print(f"cooler {c}: {len(m)} healthy calib cycles, oil {groups[-1]['T']:.1f} C")
 steps = [(11, 19), (19, 29), (29, 39), (39, 49), (49, 60)]
@@ -54,4 +66,8 @@ for g in groups:
     p1, p2, f = run(x, g, "hcv")
     print(f"  oil {g['T']:.0f} C: PS1 ramp RMSE {np.sqrt(np.mean((p1[:150] - g['PS1'][:150]) ** 2)):.2f} bar | PS2 9.2-11 s RMSE "
           f"{np.sqrt(np.mean((p2[920:1100] - g['PS2'][920:1100]) ** 2)):.2f} | FS1 load sim {f[300:380].mean():.2f} real {g['FS1'][300:380].mean():.2f}")
-json.dump(dict(params=P, L0=L0, calib_cycles=calib.tolist(), n=1.4, loss=best.fun), open(D + r"\healthy_twin.json", "w"), indent=1)
+args.output.parent.mkdir(parents=True, exist_ok=True)
+with args.output.open("x", encoding="utf-8") as stream:
+    json.dump(dict(params=P, L0=L0, calib_cycles=calib.tolist(), cycle_id_base=0,
+                   protocol="known_cooler_condition" if args.known_cooler_condition else "all_components_normal",
+                   n=1.4, loss=best.fun), stream, indent=1)
