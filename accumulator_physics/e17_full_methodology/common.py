@@ -138,7 +138,8 @@ def load_real(rng):
 
 
 def zema_score(pred, comp, y, test):
-    from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
+    from sklearn.metrics import (accuracy_score, average_precision_score, balanced_accuracy_score,
+                                 confusion_matrix, f1_score, roc_auc_score)
     from scipy.stats import spearmanr
     col, classes, sev = ZEMA_MAP[comp]; classes, sev = np.array(classes), np.array(sev)
     yt = y[test, col]; p = pred[test]
@@ -147,10 +148,18 @@ def zema_score(pred, comp, y, test):
     pc[finite] = classes[np.argmin(np.abs(p[finite, None] - sev[None]), 1)]
     true_sev = sev[np.array([list(classes).index(v) for v in yt])]
     faulty = yt != HEALTHY_CLASS[comp]; hs = -p if comp in ("accumulator", "cooler") else p
+    valid_ranking = finite.all() and faulty.any() and (~faulty).any()
+    flagged = pc != HEALTHY_CLASS[comp]
     out = dict(acc=float(accuracy_score(yt, pc)), macroF1=float(f1_score(yt, pc, labels=classes, average="macro", zero_division=0)),
+               balanced_accuracy=float(balanced_accuracy_score(yt, pc)),
+               confusion_labels=[*map(int, classes), -1],
+               confusion=confusion_matrix(yt, pc, labels=[*classes, -1]).tolist(),
+               fault_recall=float((flagged[faulty] & finite[faulty]).mean()) if faulty.any() else np.nan,
+               false_alarm=float(flagged[~faulty].mean()) if (~faulty).any() else np.nan,
                n_evaluation=len(p), n_nonfinite=int((~finite).sum()),
                spearman=float(spearmanr(p, true_sev)[0]) if finite.all() else np.nan,
-               detect_AUC=float(roc_auc_score(faulty, hs)) if finite.all() and faulty.any() and (~faulty).any() else np.nan,
+               detect_AUC=float(roc_auc_score(faulty, hs)) if valid_ranking else np.nan,
+               detect_AP=float(average_precision_score(faulty, hs)) if valid_ranking else np.nan,
                per_class={int(c): float(np.mean(pc[yt == c] == c)) for c in classes})
     if comp == "accumulator":
         out["MAE_bar"] = float(np.mean(np.abs(yt - p * 130))) if finite.all() else np.nan

@@ -6,7 +6,7 @@
         (residual signals / aligned node features use the ZeMA healthy reference), test once on the other ZeMA cycles.
 Run: python nn.py"""
 import os, sys, json, time, numpy as np, torch, torch.nn as nn, warnings
-from sklearn.metrics import r2_score
+from sklearn.metrics import mean_absolute_error, root_mean_squared_error, r2_score
 from common import *
 from label_scaling import fit_label_scale, masked_mse
 warnings.filterwarnings("ignore"); sys.stdout.reconfigure(encoding="utf-8")
@@ -135,7 +135,8 @@ def split_val(idx, seed):
 
 
 normalization = []
-res = {"sim": {}, "zema": {}, "gnn_lotopo": {}, "label_normalization": normalization,
+res = {"sim": {}, "sim_regression_errors": {}, "zema": {}, "gnn_lotopo": {},
+       "topology_regression_errors": {}, "label_normalization": normalization,
        "target_split": REAL["target_split"]}
 heldout = np.flatnonzero(ofold == 0); pool = np.flatnonzero(ofold != 0); everything = np.arange(SIM["N"])
 ZVARS = ["pooled", "per-condition"]
@@ -145,7 +146,13 @@ def sim_report(name, pred, targets, idx):
     out = {}
     for j, c in enumerate(targets):
         comp = COMPS[c]; ok = idx[np.isfinite(SIM["Y"][comp][idx]) & ~SIM["ref"][idx]]
-        pj = pred[np.searchsorted(idx, ok), j]; out[comp] = float(r2_score(SIM["Y"][comp][ok], pj))
+        pj = pred[np.searchsorted(idx, ok), j]
+        y = SIM["Y"][comp][ok]
+        out[comp] = float(r2_score(y, pj))
+        res["sim_regression_errors"].setdefault(name, {})[comp] = {
+            "mae": float(mean_absolute_error(y, pj)), "rmse": float(root_mean_squared_error(y, pj)),
+            "n_evaluation": len(y), "unlabeled_rows": int((~np.isfinite(SIM["Y"][comp][idx]) & ~SIM["ref"][idx]).sum()),
+        }
     res["sim"][name] = out; print(f"  sim held-out circuits {name:22s} R2 " + " ".join(f"{k} {v:.3f}" for k, v in out.items()), flush=True)
 
 
@@ -190,7 +197,14 @@ for use_graph in [True, False]:
         mm = train(lambda: GNN(use_graph), bfg, tr, va, [0, 1, 2, 3], f"{name}|topology-{tp}"); P = predict(mm, bfg, te)
         out = {}
         for j, comp in enumerate(COMPS):
-            ok = np.isfinite(SIM["Y"][comp][te]) & ~SIM["ref"][te]; out[comp] = float(r2_score(SIM["Y"][comp][te][ok], P[ok, j]))
+            labels = SIM["Y"][comp][te]
+            ok = np.isfinite(labels) & ~SIM["ref"][te]
+            y, p = labels[ok], P[ok, j]
+            out[comp] = float(r2_score(y, p))
+            res["topology_regression_errors"].setdefault(f"{name}|T{tp}", {})[comp] = {
+                "mae": float(mean_absolute_error(y, p)), "rmse": float(root_mean_squared_error(y, p)),
+                "n_evaluation": len(y), "unlabeled_rows": int((~np.isfinite(labels) & ~SIM["ref"][te]).sum()),
+            }
         res["gnn_lotopo"][f"{name}|T{tp}"] = out
         print(f"  leave-topology-out {name:18s} T{tp}: " + " ".join(f"{k} {v:.3f}" for k, v in out.items()), flush=True)
     tr, va = split_val(everything, 2); m = train(lambda: GNN(use_graph), bfg, tr, va, [0, 1, 2, 3], f"{name}|real-transfer")

@@ -53,6 +53,11 @@ def main():
                       valve="lab_valve_s", cooler="lab_cooler_eta")
         normalizations = scored["label_normalization"]
         assert len(normalizations) == len({row["fit"] for row in normalizations}) == 24
+        assert len(scored["topology_regression_errors"]) == 8
+        size = len(scored["target_split"]["test"])
+        for report in scored["zema"].values():
+            assert report["all"]["n_evaluation"] == size
+            assert sum(map(sum, report["all"]["confusion"])) == size
         with np.load(main_file) as source, np.load(ref_file) as commissioning:
             for row in normalizations:
                 train = row["train_circuits"]
