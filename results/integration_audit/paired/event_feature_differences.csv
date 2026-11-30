@@ -1,0 +1,16 @@
+scheme,fold,global_features,fold_features,common_features,changed_feature_columns,fraction_changed_eval_values
+random_cycle,1,1184,1184,1184,0,0.0
+random_cycle,2,1184,1184,1184,0,0.0
+random_cycle,3,1184,1184,1184,0,0.0
+random_cycle,4,1184,1184,1184,0,0.0
+random_cycle,5,1184,1184,1184,0,0.0
+block_aware,1,1184,1184,1184,470,0.29547274418888414
+block_aware,2,1184,1184,1184,0,0.0
+block_aware,3,1184,1184,1184,200,0.1370571169119005
+block_aware,4,1184,1184,1184,0,0.0
+block_aware,5,1184,1184,1184,0,0.0
+condition_holdout,1,1184,1184,1184,470,0.29945148800485877
+condition_holdout,2,1184,1184,1184,0,0.0
+condition_holdout,3,1184,1184,1184,198,0.12666641360461586
+condition_holdout,4,1184,1184,1184,0,0.0
+condition_holdout,5,1184,1184,1184,0,0.0

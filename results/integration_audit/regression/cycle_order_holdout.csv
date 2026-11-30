@@ -1,0 +1,17 @@
+policy,component,case,test_starts_cycle,shared_inferred_blocks,missing_train_classes,missing_test_classes,status,accuracy,balanced_accuracy,macro_f1
+80_percent,pump,full_17,1765,1,,,SCORED,0.9591836734693877,0.9512195121951219,0.9511387711864406
+80_percent,pump,component_plus_physics,1765,1,,,SCORED,0.927437641723356,0.9132791327913279,0.916011155009525
+80_percent,valve,full_17,1765,1,,,SCORED,0.7891156462585034,0.7675,0.7344525424063574
+80_percent,valve,component_plus_physics,1765,1,,,SCORED,1.0,1.0,1.0
+80_percent,cooler,full_17,1765,1,,3;20,SKIPPED_MISSING_CLASS,,,
+80_percent,cooler,component_plus_physics,1765,1,,3;20,SKIPPED_MISSING_CLASS,,,
+80_percent,accumulator,full_17,1765,1,,,SCORED,0.1927437641723356,0.3415492957746479,0.1719387755102041
+80_percent,accumulator,component_plus_physics,1765,1,,,SCORED,0.19954648526077098,0.34683098591549294,0.17897338356977577
+preceding_inferred_block_boundary,pump,full_17,1758,0,,,SCORED,0.9598214285714286,0.9512195121951219,0.951103160405486
+preceding_inferred_block_boundary,pump,component_plus_physics,1758,0,,,SCORED,0.890625,0.8905256379296467,0.8890572558413051
+preceding_inferred_block_boundary,valve,full_17,1758,0,,,SCORED,0.7879464285714286,0.7625,0.7320316960368727
+preceding_inferred_block_boundary,valve,component_plus_physics,1758,0,,,SCORED,1.0,1.0,1.0
+preceding_inferred_block_boundary,cooler,full_17,1758,0,,3;20,SKIPPED_MISSING_CLASS,,,
+preceding_inferred_block_boundary,cooler,component_plus_physics,1758,0,,3;20,SKIPPED_MISSING_CLASS,,,
+preceding_inferred_block_boundary,accumulator,full_17,1758,0,,,SCORED,0.21875,0.352112676056338,0.18681644185198687
+preceding_inferred_block_boundary,accumulator,component_plus_physics,1758,0,,,SCORED,0.2700892857142857,0.3926056338028169,0.23006465517241378
