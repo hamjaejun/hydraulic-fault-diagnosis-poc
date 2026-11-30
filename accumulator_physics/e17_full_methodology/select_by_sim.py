@@ -34,6 +34,23 @@ def fmt(z):
 
 res = {}
 print("cell = macro-F1 / accuracy / Spearman rho / detection AUC   (ZeMA, all test cycles except the reference cycles)\n")
+
+# PRIMARY: one unified model for every component, fixed before looking at ZeMA.
+# GB on physics + statistics features: highest mean sim held-out-circuit R2 over the four components among the classical ladder.
+fam_mean = {f"{feat}|{fam}": sum(T["sim"][f"{feat}|aligned|{fam}|{c}"]["R2"] for c in COMPS) / 4
+            for feat in ["stats", "physics", "both"] for fam in ["Ridge", "RF", "GB"]}
+best = max(fam_mean, key=fam_mean.get); feat, fam = best.split("|")
+print(f"### Unified model (primary): {fam} on '{feat}' features (mean sim R2 {fam_mean[best]:.3f}; "
+      + ", ".join(f"{k} {v:.3f}" for k, v in sorted(fam_mean.items(), key=lambda kv: -kv[1])[:4]) + ")")
+print("| component | sim R2 no adapt -> aligned | ZeMA no adaptation | ZeMA aligned, pooled ref. | ZeMA aligned, per-condition ref. |")
+print("|---|---|---|---|---|")
+for comp in COMPS:
+    kn, ka = f"{feat}|none|{fam}|{comp}", f"{feat}|aligned|{fam}|{comp}"
+    zn = T["zema"][kn + "|none"]["all"]; zp = T["zema"][ka + "|pooled"]["all"]; zc = T["zema"].get(ka + "|per-condition", {}).get("all")
+    res.setdefault("unified", {"model": f"{fam} ({feat})", "mean_sim_R2": fam_mean})[comp] = dict(
+        sim_R2_none=T["sim"][kn]["R2"], sim_R2_aligned=T["sim"][ka]["R2"], zema_none=zn, zema_pooled=zp, zema_percond=zc)
+    print(f"| {comp} | {T['sim'][kn]['R2']:.2f} -> {T['sim'][ka]['R2']:.2f} | {fmt(zn)} | {fmt(zp)} | {fmt(zc) if zc else '–'} |")
+print()
 for rule, with_nn in [("A: classical, chosen by sim R2", False), ("B: all adapted models, chosen by sim R2", True)]:
     print(f"### Rule {rule}")
     print("| component | chosen model (sim R2, eval) | pooled reference | per-condition reference |")

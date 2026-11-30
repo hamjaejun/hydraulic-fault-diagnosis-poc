@@ -107,8 +107,8 @@
 | **`RESEARCH_PLAN_KO.md`** | **앞으로의 연구 계획: 시뮬레이션 사전학습 + 정상 데이터 적응, 평가 설계, 데이터 계획, 할 일** |
 | `METHOD_REVIEW_KO.md` | 팀원 방법론(CNN–GNN–Physics Loss)을 실험 근거로 평가 |
 | `TEAM_SUMMARY_KO.md` | 수업 방법론 기본 모델(E13) 쉬운 정리 |
-| **`REPORT_REVISION_KO.md`** | **영문 보고서와 PoC 방법론 대조: 방법론 요약, 수업 내용 매핑, 분할 이유, 다른 부분, 보고서 수정 사항** |
-| `RESULTS_KO.md` | 실험 1–27절 전체 수치와 해석 (24–26절: 생성기 v1.1·v2, 방법론 전체 실행 / 27절: 시뮬레이션 기준 모델 선택 + Macro-F1, 26절 정정) |
+| **`REPORT_REVISION_KO.md`** | **영문 보고서용 정리: 통일 모델, 시나리오 1 방법론과 이유, PoC 구현과 결과, 남은 실험(CNN·GNN 5묶음), 보고서 수정 사항** |
+| `RESULTS_KO.md` | 실험 1–27절 전체 수치와 해석 (24–26절: 생성기 v1.1·v2, 방법론 전체 실행 / 27절: 통일 모델(GB) + Macro-F1 최종 결과, 26절 정정) |
 | `e13_course_baseline/` | E13 결과 JSON |
 | `e17_full_methodology/` | E17 결과 JSON (`tabular_results.json`, `nn_results.json`) |
 | `figures/` | 회로도(`circuit_diagram`), 충전 구간 점검(`window_check.png`), 생성기 v1 예시(`generator_v1_examples.png`) |
