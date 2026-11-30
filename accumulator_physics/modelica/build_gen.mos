@@ -1,0 +1,4 @@
+loadModel(Modelica); loadModel(OpenHydraulics); getErrorString();
+loadFile("HydCycle.mo"); getErrorString();
+checkModel(HydCycle.CycleGen); getErrorString();
+buildModel(HydCycle.CycleGen, stopTime=60, numberOfIntervals=6000, outputFormat="csv", variableFilter="time|p1_bar|p2_bar|fs1_lpm"); getErrorString();

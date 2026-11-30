@@ -138,6 +138,201 @@ package HydCycle "ZeMA-like full 60 s work cycle: pump (+internal leak) -> accum
     connect(v11.port_b, tank3.port);
   end CycleDia;
 
+  model CycleGen "circuit generator v1 model: ZeMA-type topology, every spec / fault / uncertain parameter exposed.
+    accumulator = DiaAccNode (real gas, gas energy balance, diaphragm, shell contact); gas wall temperature T_wall_C is
+    separate from oil temperature (warm-up lag); pump leak = turbulent orifice (fault) + laminar base leak (healthy wear);
+    V10 = dead time + opening time; V11 = 5-step load schedule"
+    extends OpenHydraulics.Interfaces.PartialFluidCircuit(redeclare OpenHydraulics.Fluids.GenericOilSimple oil);
+    parameter Real Q_lpm = 7.5 annotation(Evaluate = false);
+    parameter Real V0_L = 0.6 annotation(Evaluate = false);
+    parameter Real V_line_L = 0.14 annotation(Evaluate = false);
+    parameter Real V2_L = 0.2 annotation(Evaluate = false);
+    parameter Real B_oil = 1.5e9 annotation(Evaluate = false);
+    parameter Real dpV10_nom_bar = 26 annotation(Evaluate = false);
+    parameter Real dpV10_c_bar = 23.8 annotation(Evaluate = false);
+    parameter Real load_tau = 0.08 annotation(Evaluate = false);
+    parameter Real load_gain = 3 "load valve capacity relative to pump flow at 120 bar" annotation(Evaluate = false);
+    parameter Real p_relief_bar = 191.5 annotation(Evaluate = false);
+    parameter Real p0_bar = 130 "gas precharge at wall temperature [bar gauge]" annotation(Evaluate = false);
+    parameter Real T_wall_C = 36 annotation(Evaluate = false);
+    parameter Real b_gas = 3.5e-9 annotation(Evaluate = false);
+    parameter Real tau_th = 3 annotation(Evaluate = false);
+    parameter Real k_d_bar = 0 annotation(Evaluate = false);
+    parameter Real vn = 0 annotation(Evaluate = false);
+    parameter Real leak_d_mm = 0 annotation(Evaluate = false);
+    parameter Real G_base = 0 "laminar base leak conductance [m3/s/Pa]" annotation(Evaluate = false);
+    parameter Real valve_lag = 0 annotation(Evaluate = false);
+    parameter Real valve_tau = 0.035 annotation(Evaluate = false);
+    parameter Real p_start_bar = 148 annotation(Evaluate = false);
+    parameter Real t_close = 0 "v1.1: V10 still open from the previous cycle until t_close [s] (0 = start closed, v1)" annotation(Evaluate = false);
+    parameter Real p2_start_bar = 0 "v1.1: PS2 at t = 0 (previous cycle's last load step)" annotation(Evaluate = false);
+    parameter Real t_cmd = 9.32 annotation(Evaluate = false);
+    parameter Real L1 = 117.4 annotation(Evaluate = false);
+    parameter Real L2 = 127.4 annotation(Evaluate = false);
+    parameter Real L3 = 137.3 annotation(Evaluate = false);
+    parameter Real L4 = 127.4 annotation(Evaluate = false);
+    parameter Real L5 = 122.3 annotation(Evaluate = false);
+    PumpSource pump(Q_lpm = Q_lpm);
+    DiaAccNode node1(n_ports = 5, V_line = V_line_L * 1e-3, B_oil = B_oil, V0 = V0_L * 1e-3, p0 = (p0_bar + 1) * 1e5, Tw = T_wall_C + 273.15, b = b_gas, tau_th = tau_th, k_d = k_d_bar * 1e5, vn = vn, p_start = (p_start_bar + 1) * 1e5);
+    Node node2(n_ports = 2, hasAcc = false, V_line = V2_L * 1e-3, B_oil = B_oil, p_start = (p2_start_bar + 1) * 1e5);
+    OpenHydraulics.Components.Valves.ReliefValve relief(dp_relief = (p_relief_bar - 0.6) * 1e5, dp_open = (p_relief_bar + 0.6) * 1e5, q_nom = 1.5 * Q_lpm / 60000);
+    Orifice2 leakO(K = 0.6 * 3.14159265 / 4 * (leak_d_mm * 1e-3) ^ 2 * sqrt(2 / 870), dp_c = 0);
+    LaminarLeak leakB(G = G_base);
+    Orifice2 v10(K = Q_lpm / 60000 / sqrt((dpV10_nom_bar - dpV10_c_bar) * 1e5), dp_c = dpV10_c_bar * 1e5);
+    LoadValve v11(Kl = load_gain * Q_lpm / 60000 / 120e5, tau = load_tau);
+    OpenHydraulics.Basic.OpenTank tank1(p_const = 1e5);
+    OpenHydraulics.Basic.OpenTank tank2(p_const = 1e5);
+    OpenHydraulics.Basic.OpenTank tank3(p_const = 1e5);
+    OpenHydraulics.Basic.OpenTank tank4(p_const = 1e5);
+    Real p1_bar = node1.P / 1e5 - 1 "PS1";
+    Real p2_bar = node2.P / 1e5 - 1 "PS2";
+    Real fs1_lpm = v10.q * 60000 "FS1";
+  equation
+    leakO.x = 1;
+    v10.x = if time < t_close then 1 - time / max(t_close, 1e-6) else if time < t_cmd + valve_lag then 0 else min(1, (time - t_cmd - valve_lag) / valve_tau);
+    v11.p_set = 1e5 * (if time < t_close then L5 else if time < t_cmd then 0 else if time < 19 then L1 else if time < 29 then L2 else if time < 39 then L3 else if time < 49 then L4 else L5);
+    connect(pump.port, node1.port[1]);
+    connect(relief.port_a, node1.port[2]);
+    connect(relief.port_b, tank1.port);
+    connect(leakO.port_a, node1.port[3]);
+    connect(leakO.port_b, tank2.port);
+    connect(leakB.port_a, node1.port[4]);
+    connect(leakB.port_b, tank4.port);
+    connect(v10.port_a, node1.port[5]);
+    connect(v10.port_b, node2.port[1]);
+    connect(v11.port_a, node2.port[2]);
+    connect(v11.port_b, tank3.port);
+  end CycleGen;
+
+  partial model GenBase "common parameters / components of the v2 topologies (pump node 1 with accumulator A, main valve V10, main load V11)"
+    extends OpenHydraulics.Interfaces.PartialFluidCircuit(redeclare OpenHydraulics.Fluids.GenericOilSimple oil);
+    parameter Real Q_lpm = 7.5 annotation(Evaluate = false);
+    parameter Real V0_L = 0.6 annotation(Evaluate = false);
+    parameter Real V_line_L = 0.14 annotation(Evaluate = false);
+    parameter Real V2_L = 0.2 annotation(Evaluate = false);
+    parameter Real B_oil = 1.5e9 annotation(Evaluate = false);
+    parameter Real dpV10_nom_bar = 26 annotation(Evaluate = false);
+    parameter Real dpV10_c_bar = 23.8 annotation(Evaluate = false);
+    parameter Real load_tau = 0.08 annotation(Evaluate = false);
+    parameter Real load_gain = 3 annotation(Evaluate = false);
+    parameter Real p_relief_bar = 191.5 annotation(Evaluate = false);
+    parameter Real p0_bar = 130 annotation(Evaluate = false);
+    parameter Real T_wall_C = 36 annotation(Evaluate = false);
+    parameter Real b_gas = 3.5e-9 annotation(Evaluate = false);
+    parameter Real tau_th = 3 annotation(Evaluate = false);
+    parameter Real k_d_bar = 0 annotation(Evaluate = false);
+    parameter Real vn = 0 annotation(Evaluate = false);
+    parameter Real leak_d_mm = 0 annotation(Evaluate = false);
+    parameter Real G_base = 0 annotation(Evaluate = false);
+    parameter Real valve_lag = 0 annotation(Evaluate = false);
+    parameter Real valve_tau = 0.035 annotation(Evaluate = false);
+    parameter Real p_start_bar = 148 annotation(Evaluate = false);
+    parameter Real t_close = 0 annotation(Evaluate = false);
+    parameter Real p2_start_bar = 0 annotation(Evaluate = false);
+    parameter Real t_cmd = 9.32 annotation(Evaluate = false);
+    parameter Real L1 = 117.4 annotation(Evaluate = false);
+    parameter Real L2 = 127.4 annotation(Evaluate = false);
+    parameter Real L3 = 137.3 annotation(Evaluate = false);
+    parameter Real L4 = 127.4 annotation(Evaluate = false);
+    parameter Real L5 = 122.3 annotation(Evaluate = false);
+    PumpSource pump(Q_lpm = Q_lpm);
+    OpenHydraulics.Components.Valves.ReliefValve relief(dp_relief = (p_relief_bar - 0.6) * 1e5, dp_open = (p_relief_bar + 0.6) * 1e5, q_nom = 1.5 * Q_lpm / 60000);
+    Orifice2 leakO(K = 0.6 * 3.14159265 / 4 * (leak_d_mm * 1e-3) ^ 2 * sqrt(2 / 870), dp_c = 0);
+    LaminarLeak leakB(G = G_base);
+    Orifice2 v10(K = Q_lpm / 60000 / sqrt((dpV10_nom_bar - dpV10_c_bar) * 1e5), dp_c = dpV10_c_bar * 1e5);
+    LoadValve v11(Kl = load_gain * Q_lpm / 60000 / 120e5, tau = load_tau);
+    Node node2(n_ports = 2, hasAcc = false, V_line = V2_L * 1e-3, B_oil = B_oil, p_start = (p2_start_bar + 1) * 1e5);
+    OpenHydraulics.Basic.OpenTank tank1(p_const = 1e5);
+    OpenHydraulics.Basic.OpenTank tank2(p_const = 1e5);
+    OpenHydraulics.Basic.OpenTank tank3(p_const = 1e5);
+    OpenHydraulics.Basic.OpenTank tank4(p_const = 1e5);
+    Real p2_bar = node2.P / 1e5 - 1 "PS2";
+    Real fs1_lpm = v10.q * 60000 "FS1";
+    Real sched "load set pressure [bar]";
+  equation
+    leakO.x = 1;
+    sched = if time < t_close then L5 else if time < t_cmd then 0 else if time < 19 then L1 else if time < 29 then L2 else if time < 39 then L3 else if time < 49 then L4 else L5;
+    v10.x = if time < t_close then 1 - time / max(t_close, 1e-6) else if time < t_cmd + valve_lag then 0 else min(1, (time - t_cmd - valve_lag) / valve_tau);
+    v11.p_set = 1e5 * sched;
+    connect(relief.port_b, tank1.port);
+    connect(leakO.port_b, tank2.port);
+    connect(leakB.port_b, tank4.port);
+    connect(v10.port_b, node2.port[1]);
+    connect(v11.port_a, node2.port[2]);
+    connect(v11.port_b, tank3.port);
+  end GenBase;
+
+  model GenDual "topology T1: pump node 1 (PS1, accumulator A) -> long line (laminar resistance) -> node 3 (PS3, accumulator B) -> V10 -> node 2 (PS2) -> load"
+    extends GenBase;
+    parameter Real V0B_L = 0.6 annotation(Evaluate = false);
+    parameter Real p0B_bar = 130 annotation(Evaluate = false);
+    parameter Real G_line = 1e-10 "line conductance [m3/s/Pa]" annotation(Evaluate = false);
+    parameter Real V3_L = 0.2 annotation(Evaluate = false);
+    DiaAccNode node1(n_ports = 5, V_line = V_line_L * 1e-3, B_oil = B_oil, V0 = V0_L * 1e-3, p0 = (p0_bar + 1) * 1e5, Tw = T_wall_C + 273.15, b = b_gas, tau_th = tau_th, k_d = k_d_bar * 1e5, vn = vn, p_start = (p_start_bar + 1) * 1e5);
+    DiaAccNode node3(n_ports = 2, V_line = V3_L * 1e-3, B_oil = B_oil, V0 = V0B_L * 1e-3, p0 = (p0B_bar + 1) * 1e5, Tw = T_wall_C + 273.15, b = b_gas, tau_th = tau_th, k_d = k_d_bar * 1e5, vn = vn, p_start = (p_start_bar + 1) * 1e5);
+    LaminarLeak line(G = G_line);
+    Real p1_bar = node1.P / 1e5 - 1 "PS1";
+    Real p3_bar = node3.P / 1e5 - 1 "PS3 (accumulator B)";
+  equation
+    connect(pump.port, node1.port[1]);
+    connect(relief.port_a, node1.port[2]);
+    connect(leakO.port_a, node1.port[3]);
+    connect(leakB.port_a, node1.port[4]);
+    connect(line.port_a, node1.port[5]);
+    connect(line.port_b, node3.port[1]);
+    connect(v10.port_a, node3.port[2]);
+  end GenDual;
+
+  model GenBranch "topology T2: node 1 (PS1, accumulator) feeds the main branch (V10 -> node 2 PS2 -> load V11) and a second branch (V10b -> node 4 PS4 -> load V11b)"
+    extends GenBase;
+    parameter Real valve_lagB = 0 annotation(Evaluate = false);
+    parameter Real valve_tauB = 0.035 annotation(Evaluate = false);
+    parameter Real t_cmdB = 9.8 annotation(Evaluate = false);
+    parameter Real dLB = 0 "branch B load offset [bar]" annotation(Evaluate = false);
+    parameter Real load_gainB = 1.5 annotation(Evaluate = false);
+    parameter Real V4_L = 0.2 annotation(Evaluate = false);
+    DiaAccNode node1(n_ports = 6, V_line = V_line_L * 1e-3, B_oil = B_oil, V0 = V0_L * 1e-3, p0 = (p0_bar + 1) * 1e5, Tw = T_wall_C + 273.15, b = b_gas, tau_th = tau_th, k_d = k_d_bar * 1e5, vn = vn, p_start = (p_start_bar + 1) * 1e5);
+    Orifice2 v10b(K = Q_lpm / 60000 / sqrt((dpV10_nom_bar - dpV10_c_bar) * 1e5), dp_c = dpV10_c_bar * 1e5);
+    LoadValve v11b(Kl = load_gainB * Q_lpm / 60000 / 120e5, tau = load_tau);
+    Node node4(n_ports = 2, hasAcc = false, V_line = V4_L * 1e-3, B_oil = B_oil, p_start = 1e5);
+    OpenHydraulics.Basic.OpenTank tank5(p_const = 1e5);
+    Real p1_bar = node1.P / 1e5 - 1 "PS1";
+    Real p3_bar = node4.P / 1e5 - 1 "PS4 (branch B)";
+  equation
+    v10b.x = if time < t_cmdB + valve_lagB then 0 else min(1, (time - t_cmdB - valve_lagB) / valve_tauB);
+    v11b.p_set = 1e5 * (if time < t_cmdB then 0 else max(0, sched + dLB));
+    connect(pump.port, node1.port[1]);
+    connect(relief.port_a, node1.port[2]);
+    connect(leakO.port_a, node1.port[3]);
+    connect(leakB.port_a, node1.port[4]);
+    connect(v10.port_a, node1.port[5]);
+    connect(v10b.port_a, node1.port[6]);
+    connect(v10b.port_b, node4.port[1]);
+    connect(v11b.port_a, node4.port[2]);
+    connect(v11b.port_b, tank5.port);
+  end GenBranch;
+
+  model GenSeries "topology T3: node 1 (PS1, accumulator) -> series restriction (filter / check valve) -> node 5 (PS5) -> V10 -> node 2 (PS2) -> load"
+    extends GenBase;
+    parameter Real K_ser = 1e-6 "series restriction q = K sqrt(dp)" annotation(Evaluate = false);
+    parameter Real dp_c_ser_bar = 2 annotation(Evaluate = false);
+    parameter Real V5_L = 0.1 annotation(Evaluate = false);
+    DiaAccNode node1(n_ports = 5, V_line = V_line_L * 1e-3, B_oil = B_oil, V0 = V0_L * 1e-3, p0 = (p0_bar + 1) * 1e5, Tw = T_wall_C + 273.15, b = b_gas, tau_th = tau_th, k_d = k_d_bar * 1e5, vn = vn, p_start = (p_start_bar + 1) * 1e5);
+    Orifice2 ser(K = K_ser, dp_c = dp_c_ser_bar * 1e5);
+    Node node5(n_ports = 2, hasAcc = false, V_line = V5_L * 1e-3, B_oil = B_oil, p_start = (p_start_bar - dp_c_ser_bar + 1) * 1e5);
+    Real p1_bar = node1.P / 1e5 - 1 "PS1";
+    Real p3_bar = node5.P / 1e5 - 1 "PS5 (after restriction)";
+  equation
+    ser.x = 1;
+    connect(pump.port, node1.port[1]);
+    connect(relief.port_a, node1.port[2]);
+    connect(leakO.port_a, node1.port[3]);
+    connect(leakB.port_a, node1.port[4]);
+    connect(ser.port_a, node1.port[5]);
+    connect(ser.port_b, node5.port[1]);
+    connect(v10.port_a, node5.port[2]);
+  end GenSeries;
+
   model CycleReal "same circuit as Cycle, but node 1 is the realistic accumulator"
     extends OpenHydraulics.Interfaces.PartialFluidCircuit(redeclare OpenHydraulics.Fluids.GenericOilSimple oil);
     parameter Real Q_lpm = 7.49 annotation(Evaluate = false);
