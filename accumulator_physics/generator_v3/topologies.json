@@ -1,0 +1,3671 @@
+[
+ {
+  "n": 1,
+  "links": [],
+  "acc": [
+   1
+  ],
+  "nb": 1,
+  "tid": 0,
+  "attach": [
+   1
+  ],
+  "family": "acc1_br1_ch1",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "valve1",
+    "load1"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "pb1": "load1",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 1,
+  "links": [],
+  "acc": [
+   1
+  ],
+  "nb": 2,
+  "tid": 1,
+  "attach": [
+   1,
+   1
+  ],
+  "family": "acc1_br2_ch1",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc1",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "pb1": "load1",
+    "pb2": "load2",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 1,
+  "links": [],
+  "acc": [
+   1
+  ],
+  "nb": 3,
+  "tid": 2,
+  "attach": [
+   1,
+   1,
+   1
+  ],
+  "family": "acc1_br3_ch1",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2",
+    "valve3",
+    "load3"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc1",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ],
+    [
+     "acc1",
+     "valve3"
+    ],
+    [
+     "valve3",
+     "load3"
+    ],
+    [
+     "load3",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "pb1": "load1",
+    "pb2": "load2",
+    "pb3": "load3",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "restriction"
+  ],
+  "acc": [
+   0,
+   1
+  ],
+  "nb": 1,
+  "tid": 3,
+  "attach": [
+   2
+  ],
+  "family": "acc1_br1_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "junction1",
+    "acc2",
+    "restriction1",
+    "valve1",
+    "load1"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "junction1"
+    ],
+    [
+     "junction1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "junction1",
+    "p2": "acc2",
+    "pb1": "load1",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "restriction"
+  ],
+  "acc": [
+   0,
+   1
+  ],
+  "nb": 2,
+  "tid": 4,
+  "attach": [
+   2,
+   2
+  ],
+  "family": "acc1_br2_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "junction1",
+    "acc2",
+    "restriction1",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "junction1"
+    ],
+    [
+     "junction1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc2",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "junction1",
+    "p2": "acc2",
+    "pb1": "load1",
+    "pb2": "load2",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "restriction"
+  ],
+  "acc": [
+   0,
+   1
+  ],
+  "nb": 3,
+  "tid": 5,
+  "attach": [
+   2,
+   1,
+   2
+  ],
+  "family": "acc1_br3_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "junction1",
+    "acc2",
+    "restriction1",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2",
+    "valve3",
+    "load3"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "junction1"
+    ],
+    [
+     "junction1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "junction1",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ],
+    [
+     "acc2",
+     "valve3"
+    ],
+    [
+     "valve3",
+     "load3"
+    ],
+    [
+     "load3",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "junction1",
+    "p2": "acc2",
+    "pb1": "load1",
+    "pb2": "load2",
+    "pb3": "load3",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "restriction"
+  ],
+  "acc": [
+   1,
+   0
+  ],
+  "nb": 1,
+  "tid": 6,
+  "attach": [
+   2
+  ],
+  "family": "acc1_br1_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "junction2",
+    "restriction1",
+    "valve1",
+    "load1"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "junction2"
+    ],
+    [
+     "junction2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "junction2",
+    "pb1": "load1",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "restriction"
+  ],
+  "acc": [
+   1,
+   0
+  ],
+  "nb": 2,
+  "tid": 7,
+  "attach": [
+   2,
+   2
+  ],
+  "family": "acc1_br2_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "junction2",
+    "restriction1",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "junction2"
+    ],
+    [
+     "junction2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "junction2",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "junction2",
+    "pb1": "load1",
+    "pb2": "load2",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "restriction"
+  ],
+  "acc": [
+   1,
+   0
+  ],
+  "nb": 3,
+  "tid": 8,
+  "attach": [
+   2,
+   1,
+   1
+  ],
+  "family": "acc1_br3_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "junction2",
+    "restriction1",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2",
+    "valve3",
+    "load3"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "junction2"
+    ],
+    [
+     "junction2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc1",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ],
+    [
+     "acc1",
+     "valve3"
+    ],
+    [
+     "valve3",
+     "load3"
+    ],
+    [
+     "load3",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "junction2",
+    "pb1": "load1",
+    "pb2": "load2",
+    "pb3": "load3",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "restriction"
+  ],
+  "acc": [
+   1,
+   1
+  ],
+  "nb": 1,
+  "tid": 9,
+  "attach": [
+   2
+  ],
+  "family": "acc2_br1_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "acc2",
+    "restriction1",
+    "valve1",
+    "load1"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "acc2",
+    "pb1": "load1",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "restriction"
+  ],
+  "acc": [
+   1,
+   1
+  ],
+  "nb": 2,
+  "tid": 10,
+  "attach": [
+   2,
+   2
+  ],
+  "family": "acc2_br2_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "acc2",
+    "restriction1",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc2",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "acc2",
+    "pb1": "load1",
+    "pb2": "load2",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "restriction"
+  ],
+  "acc": [
+   1,
+   1
+  ],
+  "nb": 3,
+  "tid": 11,
+  "attach": [
+   2,
+   2,
+   1
+  ],
+  "family": "acc2_br3_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "acc2",
+    "restriction1",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2",
+    "valve3",
+    "load3"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc2",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ],
+    [
+     "acc1",
+     "valve3"
+    ],
+    [
+     "valve3",
+     "load3"
+    ],
+    [
+     "load3",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "acc2",
+    "pb1": "load1",
+    "pb2": "load2",
+    "pb3": "load3",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "line"
+  ],
+  "acc": [
+   0,
+   1
+  ],
+  "nb": 1,
+  "tid": 12,
+  "attach": [
+   2
+  ],
+  "family": "acc1_br1_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "junction1",
+    "acc2",
+    "line1",
+    "valve1",
+    "load1"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "junction1"
+    ],
+    [
+     "junction1",
+     "line1"
+    ],
+    [
+     "line1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "junction1",
+    "p2": "acc2",
+    "pb1": "load1",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "line"
+  ],
+  "acc": [
+   0,
+   1
+  ],
+  "nb": 2,
+  "tid": 13,
+  "attach": [
+   2,
+   2
+  ],
+  "family": "acc1_br2_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "junction1",
+    "acc2",
+    "line1",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "junction1"
+    ],
+    [
+     "junction1",
+     "line1"
+    ],
+    [
+     "line1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc2",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "junction1",
+    "p2": "acc2",
+    "pb1": "load1",
+    "pb2": "load2",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "line"
+  ],
+  "acc": [
+   0,
+   1
+  ],
+  "nb": 3,
+  "tid": 14,
+  "attach": [
+   2,
+   2,
+   2
+  ],
+  "family": "acc1_br3_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "junction1",
+    "acc2",
+    "line1",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2",
+    "valve3",
+    "load3"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "junction1"
+    ],
+    [
+     "junction1",
+     "line1"
+    ],
+    [
+     "line1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc2",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ],
+    [
+     "acc2",
+     "valve3"
+    ],
+    [
+     "valve3",
+     "load3"
+    ],
+    [
+     "load3",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "junction1",
+    "p2": "acc2",
+    "pb1": "load1",
+    "pb2": "load2",
+    "pb3": "load3",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "line"
+  ],
+  "acc": [
+   1,
+   0
+  ],
+  "nb": 1,
+  "tid": 15,
+  "attach": [
+   2
+  ],
+  "family": "acc1_br1_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "junction2",
+    "line1",
+    "valve1",
+    "load1"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "line1"
+    ],
+    [
+     "line1",
+     "junction2"
+    ],
+    [
+     "junction2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "junction2",
+    "pb1": "load1",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "line"
+  ],
+  "acc": [
+   1,
+   0
+  ],
+  "nb": 2,
+  "tid": 16,
+  "attach": [
+   2,
+   1
+  ],
+  "family": "acc1_br2_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "junction2",
+    "line1",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "line1"
+    ],
+    [
+     "line1",
+     "junction2"
+    ],
+    [
+     "junction2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc1",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "junction2",
+    "pb1": "load1",
+    "pb2": "load2",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "line"
+  ],
+  "acc": [
+   1,
+   0
+  ],
+  "nb": 3,
+  "tid": 17,
+  "attach": [
+   2,
+   1,
+   2
+  ],
+  "family": "acc1_br3_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "junction2",
+    "line1",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2",
+    "valve3",
+    "load3"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "line1"
+    ],
+    [
+     "line1",
+     "junction2"
+    ],
+    [
+     "junction2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc1",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ],
+    [
+     "junction2",
+     "valve3"
+    ],
+    [
+     "valve3",
+     "load3"
+    ],
+    [
+     "load3",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "junction2",
+    "pb1": "load1",
+    "pb2": "load2",
+    "pb3": "load3",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "line"
+  ],
+  "acc": [
+   1,
+   1
+  ],
+  "nb": 1,
+  "tid": 18,
+  "attach": [
+   2
+  ],
+  "family": "acc2_br1_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "acc2",
+    "line1",
+    "valve1",
+    "load1"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "line1"
+    ],
+    [
+     "line1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "acc2",
+    "pb1": "load1",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "line"
+  ],
+  "acc": [
+   1,
+   1
+  ],
+  "nb": 2,
+  "tid": 19,
+  "attach": [
+   2,
+   1
+  ],
+  "family": "acc2_br2_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "acc2",
+    "line1",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "line1"
+    ],
+    [
+     "line1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc1",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "acc2",
+    "pb1": "load1",
+    "pb2": "load2",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 2,
+  "links": [
+   "line"
+  ],
+  "acc": [
+   1,
+   1
+  ],
+  "nb": 3,
+  "tid": 20,
+  "attach": [
+   2,
+   2,
+   1
+  ],
+  "family": "acc2_br3_ch2",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "acc2",
+    "line1",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2",
+    "valve3",
+    "load3"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "line1"
+    ],
+    [
+     "line1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc2",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ],
+    [
+     "acc1",
+     "valve3"
+    ],
+    [
+     "valve3",
+     "load3"
+    ],
+    [
+     "load3",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "acc2",
+    "pb1": "load1",
+    "pb2": "load2",
+    "pb3": "load3",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "line",
+   "line"
+  ],
+  "acc": [
+   0,
+   1,
+   0
+  ],
+  "nb": 1,
+  "tid": 21,
+  "attach": [
+   3
+  ],
+  "family": "acc1_br1_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "junction1",
+    "acc2",
+    "junction3",
+    "line1",
+    "line2",
+    "valve1",
+    "load1"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "junction1"
+    ],
+    [
+     "junction1",
+     "line1"
+    ],
+    [
+     "line1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "line2"
+    ],
+    [
+     "line2",
+     "junction3"
+    ],
+    [
+     "junction3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "junction1",
+    "p2": "acc2",
+    "p3": "junction3",
+    "pb1": "load1",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "line",
+   "restriction"
+  ],
+  "acc": [
+   0,
+   1,
+   0
+  ],
+  "nb": 2,
+  "tid": 22,
+  "attach": [
+   3,
+   1
+  ],
+  "family": "acc1_br2_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "junction1",
+    "acc2",
+    "junction3",
+    "line1",
+    "restriction2",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "junction1"
+    ],
+    [
+     "junction1",
+     "line1"
+    ],
+    [
+     "line1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "restriction2"
+    ],
+    [
+     "restriction2",
+     "junction3"
+    ],
+    [
+     "junction3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "junction1",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "junction1",
+    "p2": "acc2",
+    "p3": "junction3",
+    "pb1": "load1",
+    "pb2": "load2",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "line",
+   "restriction"
+  ],
+  "acc": [
+   0,
+   0,
+   1
+  ],
+  "nb": 3,
+  "tid": 23,
+  "attach": [
+   3,
+   2,
+   2
+  ],
+  "family": "acc1_br3_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "junction1",
+    "junction2",
+    "acc3",
+    "line1",
+    "restriction2",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2",
+    "valve3",
+    "load3"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "junction1"
+    ],
+    [
+     "junction1",
+     "line1"
+    ],
+    [
+     "line1",
+     "junction2"
+    ],
+    [
+     "junction2",
+     "restriction2"
+    ],
+    [
+     "restriction2",
+     "acc3"
+    ],
+    [
+     "acc3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "junction2",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ],
+    [
+     "junction2",
+     "valve3"
+    ],
+    [
+     "valve3",
+     "load3"
+    ],
+    [
+     "load3",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "junction1",
+    "p2": "junction2",
+    "p3": "acc3",
+    "pb1": "load1",
+    "pb2": "load2",
+    "pb3": "load3",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "restriction",
+   "line"
+  ],
+  "acc": [
+   0,
+   1,
+   1
+  ],
+  "nb": 1,
+  "tid": 24,
+  "attach": [
+   3
+  ],
+  "family": "acc2_br1_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "junction1",
+    "acc2",
+    "acc3",
+    "restriction1",
+    "line2",
+    "valve1",
+    "load1"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "junction1"
+    ],
+    [
+     "junction1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "line2"
+    ],
+    [
+     "line2",
+     "acc3"
+    ],
+    [
+     "acc3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "junction1",
+    "p2": "acc2",
+    "p3": "acc3",
+    "pb1": "load1",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "restriction",
+   "line"
+  ],
+  "acc": [
+   0,
+   1,
+   1
+  ],
+  "nb": 2,
+  "tid": 25,
+  "attach": [
+   3,
+   2
+  ],
+  "family": "acc2_br2_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "junction1",
+    "acc2",
+    "acc3",
+    "restriction1",
+    "line2",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "junction1"
+    ],
+    [
+     "junction1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "line2"
+    ],
+    [
+     "line2",
+     "acc3"
+    ],
+    [
+     "acc3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc2",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "junction1",
+    "p2": "acc2",
+    "p3": "acc3",
+    "pb1": "load1",
+    "pb2": "load2",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "restriction",
+   "restriction"
+  ],
+  "acc": [
+   0,
+   1,
+   1
+  ],
+  "nb": 3,
+  "tid": 26,
+  "attach": [
+   3,
+   1,
+   1
+  ],
+  "family": "acc2_br3_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "junction1",
+    "acc2",
+    "acc3",
+    "restriction1",
+    "restriction2",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2",
+    "valve3",
+    "load3"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "junction1"
+    ],
+    [
+     "junction1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "restriction2"
+    ],
+    [
+     "restriction2",
+     "acc3"
+    ],
+    [
+     "acc3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "junction1",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ],
+    [
+     "junction1",
+     "valve3"
+    ],
+    [
+     "valve3",
+     "load3"
+    ],
+    [
+     "load3",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "junction1",
+    "p2": "acc2",
+    "p3": "acc3",
+    "pb1": "load1",
+    "pb2": "load2",
+    "pb3": "load3",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "restriction",
+   "restriction"
+  ],
+  "acc": [
+   1,
+   1,
+   1
+  ],
+  "nb": 1,
+  "tid": 27,
+  "attach": [
+   3
+  ],
+  "family": "acc3_br1_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "acc2",
+    "acc3",
+    "restriction1",
+    "restriction2",
+    "valve1",
+    "load1"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "restriction2"
+    ],
+    [
+     "restriction2",
+     "acc3"
+    ],
+    [
+     "acc3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "acc2",
+    "p3": "acc3",
+    "pb1": "load1",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "restriction",
+   "restriction"
+  ],
+  "acc": [
+   1,
+   1,
+   1
+  ],
+  "nb": 2,
+  "tid": 28,
+  "attach": [
+   3,
+   1
+  ],
+  "family": "acc3_br2_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "acc2",
+    "acc3",
+    "restriction1",
+    "restriction2",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "restriction2"
+    ],
+    [
+     "restriction2",
+     "acc3"
+    ],
+    [
+     "acc3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc1",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "acc2",
+    "p3": "acc3",
+    "pb1": "load1",
+    "pb2": "load2",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "restriction",
+   "restriction"
+  ],
+  "acc": [
+   1,
+   1,
+   1
+  ],
+  "nb": 3,
+  "tid": 29,
+  "attach": [
+   3,
+   1,
+   3
+  ],
+  "family": "acc3_br3_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "acc2",
+    "acc3",
+    "restriction1",
+    "restriction2",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2",
+    "valve3",
+    "load3"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "restriction2"
+    ],
+    [
+     "restriction2",
+     "acc3"
+    ],
+    [
+     "acc3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc1",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ],
+    [
+     "acc3",
+     "valve3"
+    ],
+    [
+     "valve3",
+     "load3"
+    ],
+    [
+     "load3",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "acc2",
+    "p3": "acc3",
+    "pb1": "load1",
+    "pb2": "load2",
+    "pb3": "load3",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "line",
+   "restriction"
+  ],
+  "acc": [
+   1,
+   0,
+   0
+  ],
+  "nb": 1,
+  "tid": 30,
+  "attach": [
+   3
+  ],
+  "family": "acc1_br1_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "junction2",
+    "junction3",
+    "line1",
+    "restriction2",
+    "valve1",
+    "load1"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "line1"
+    ],
+    [
+     "line1",
+     "junction2"
+    ],
+    [
+     "junction2",
+     "restriction2"
+    ],
+    [
+     "restriction2",
+     "junction3"
+    ],
+    [
+     "junction3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "junction2",
+    "p3": "junction3",
+    "pb1": "load1",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "line",
+   "restriction"
+  ],
+  "acc": [
+   1,
+   0,
+   0
+  ],
+  "nb": 2,
+  "tid": 31,
+  "attach": [
+   3,
+   2
+  ],
+  "family": "acc1_br2_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "junction2",
+    "junction3",
+    "line1",
+    "restriction2",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "line1"
+    ],
+    [
+     "line1",
+     "junction2"
+    ],
+    [
+     "junction2",
+     "restriction2"
+    ],
+    [
+     "restriction2",
+     "junction3"
+    ],
+    [
+     "junction3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "junction2",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "junction2",
+    "p3": "junction3",
+    "pb1": "load1",
+    "pb2": "load2",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "line",
+   "line"
+  ],
+  "acc": [
+   1,
+   0,
+   0
+  ],
+  "nb": 3,
+  "tid": 32,
+  "attach": [
+   3,
+   2,
+   1
+  ],
+  "family": "acc1_br3_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "junction2",
+    "junction3",
+    "line1",
+    "line2",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2",
+    "valve3",
+    "load3"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "line1"
+    ],
+    [
+     "line1",
+     "junction2"
+    ],
+    [
+     "junction2",
+     "line2"
+    ],
+    [
+     "line2",
+     "junction3"
+    ],
+    [
+     "junction3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "junction2",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ],
+    [
+     "acc1",
+     "valve3"
+    ],
+    [
+     "valve3",
+     "load3"
+    ],
+    [
+     "load3",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "junction2",
+    "p3": "junction3",
+    "pb1": "load1",
+    "pb2": "load2",
+    "pb3": "load3",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "line",
+   "restriction"
+  ],
+  "acc": [
+   0,
+   1,
+   1
+  ],
+  "nb": 1,
+  "tid": 33,
+  "attach": [
+   3
+  ],
+  "family": "acc2_br1_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "junction1",
+    "acc2",
+    "acc3",
+    "line1",
+    "restriction2",
+    "valve1",
+    "load1"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "junction1"
+    ],
+    [
+     "junction1",
+     "line1"
+    ],
+    [
+     "line1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "restriction2"
+    ],
+    [
+     "restriction2",
+     "acc3"
+    ],
+    [
+     "acc3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "junction1",
+    "p2": "acc2",
+    "p3": "acc3",
+    "pb1": "load1",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "line",
+   "restriction"
+  ],
+  "acc": [
+   1,
+   0,
+   1
+  ],
+  "nb": 2,
+  "tid": 34,
+  "attach": [
+   3,
+   2
+  ],
+  "family": "acc2_br2_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "junction2",
+    "acc3",
+    "line1",
+    "restriction2",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "line1"
+    ],
+    [
+     "line1",
+     "junction2"
+    ],
+    [
+     "junction2",
+     "restriction2"
+    ],
+    [
+     "restriction2",
+     "acc3"
+    ],
+    [
+     "acc3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "junction2",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "junction2",
+    "p3": "acc3",
+    "pb1": "load1",
+    "pb2": "load2",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "line",
+   "line"
+  ],
+  "acc": [
+   1,
+   1,
+   0
+  ],
+  "nb": 3,
+  "tid": 35,
+  "attach": [
+   3,
+   3,
+   2
+  ],
+  "family": "acc2_br3_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "acc2",
+    "junction3",
+    "line1",
+    "line2",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2",
+    "valve3",
+    "load3"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "line1"
+    ],
+    [
+     "line1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "line2"
+    ],
+    [
+     "line2",
+     "junction3"
+    ],
+    [
+     "junction3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "junction3",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ],
+    [
+     "acc2",
+     "valve3"
+    ],
+    [
+     "valve3",
+     "load3"
+    ],
+    [
+     "load3",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "acc2",
+    "p3": "junction3",
+    "pb1": "load1",
+    "pb2": "load2",
+    "pb3": "load3",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "line",
+   "line"
+  ],
+  "acc": [
+   1,
+   1,
+   1
+  ],
+  "nb": 1,
+  "tid": 36,
+  "attach": [
+   3
+  ],
+  "family": "acc3_br1_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "acc2",
+    "acc3",
+    "line1",
+    "line2",
+    "valve1",
+    "load1"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "line1"
+    ],
+    [
+     "line1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "line2"
+    ],
+    [
+     "line2",
+     "acc3"
+    ],
+    [
+     "acc3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "acc2",
+    "p3": "acc3",
+    "pb1": "load1",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "line",
+   "restriction"
+  ],
+  "acc": [
+   1,
+   1,
+   1
+  ],
+  "nb": 2,
+  "tid": 37,
+  "attach": [
+   3,
+   2
+  ],
+  "family": "acc3_br2_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "acc2",
+    "acc3",
+    "line1",
+    "restriction2",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "line1"
+    ],
+    [
+     "line1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "restriction2"
+    ],
+    [
+     "restriction2",
+     "acc3"
+    ],
+    [
+     "acc3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc2",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "acc2",
+    "p3": "acc3",
+    "pb1": "load1",
+    "pb2": "load2",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "line",
+   "restriction"
+  ],
+  "acc": [
+   1,
+   1,
+   1
+  ],
+  "nb": 3,
+  "tid": 38,
+  "attach": [
+   3,
+   3,
+   3
+  ],
+  "family": "acc3_br3_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "acc2",
+    "acc3",
+    "line1",
+    "restriction2",
+    "valve1",
+    "load1",
+    "valve2",
+    "load2",
+    "valve3",
+    "load3"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "line1"
+    ],
+    [
+     "line1",
+     "acc2"
+    ],
+    [
+     "acc2",
+     "restriction2"
+    ],
+    [
+     "restriction2",
+     "acc3"
+    ],
+    [
+     "acc3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ],
+    [
+     "acc3",
+     "valve2"
+    ],
+    [
+     "valve2",
+     "load2"
+    ],
+    [
+     "load2",
+     "tank"
+    ],
+    [
+     "acc3",
+     "valve3"
+    ],
+    [
+     "valve3",
+     "load3"
+    ],
+    [
+     "load3",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "acc2",
+    "p3": "acc3",
+    "pb1": "load1",
+    "pb2": "load2",
+    "pb3": "load3",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ },
+ {
+  "n": 3,
+  "links": [
+   "restriction",
+   "line"
+  ],
+  "acc": [
+   1,
+   0,
+   0
+  ],
+  "nb": 1,
+  "tid": 39,
+  "attach": [
+   3
+  ],
+  "family": "acc1_br1_ch3",
+  "graph": {
+   "nodes": [
+    "pump",
+    "tank",
+    "cooler",
+    "acc1",
+    "junction2",
+    "junction3",
+    "restriction1",
+    "line2",
+    "valve1",
+    "load1"
+   ],
+   "edges": [
+    [
+     "tank",
+     "cooler"
+    ],
+    [
+     "cooler",
+     "pump"
+    ],
+    [
+     "pump",
+     "acc1"
+    ],
+    [
+     "acc1",
+     "restriction1"
+    ],
+    [
+     "restriction1",
+     "junction2"
+    ],
+    [
+     "junction2",
+     "line2"
+    ],
+    [
+     "line2",
+     "junction3"
+    ],
+    [
+     "junction3",
+     "valve1"
+    ],
+    [
+     "valve1",
+     "load1"
+    ],
+    [
+     "load1",
+     "tank"
+    ]
+   ],
+   "sensors": {
+    "p1": "acc1",
+    "p2": "junction2",
+    "p3": "junction3",
+    "pb1": "load1",
+    "fs1": "valve1",
+    "TS": "tank",
+    "CP": "cooler",
+    "EPS": "pump"
+   }
+  }
+ }
+]

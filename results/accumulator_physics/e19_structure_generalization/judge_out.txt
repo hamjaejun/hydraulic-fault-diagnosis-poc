@@ -1,0 +1,63 @@
+﻿
+=== circuit: pooled R2 (mean over 3 seeds, all held-out graphs)
+  GB       pump 0.066  accumulator 0.562  valve 0.592  cooler 0.965
+  GNN      pump 0.170  accumulator 0.514  valve 0.592  cooler 0.963
+  NodeMLP  pump 0.172  accumulator 0.512  valve 0.563  cooler 0.959
+  per-fold R2 mean +- std over 15 (seed, fold) units
+  GB       pump 0.066+-0.147  accumulator 0.564+-0.049  valve 0.592+-0.069  cooler 0.965+-0.005
+  GNN      pump 0.170+-0.098  accumulator 0.518+-0.059  valve 0.591+-0.085  cooler 0.963+-0.006
+  NodeMLP  pump 0.172+-0.048  accumulator 0.515+-0.061  valve 0.562+-0.045  cooler 0.959+-0.008
+  paired GNN - GB: pump +0.104 (sd 0.140) ~  accumulator -0.047 (sd 0.031) A<B  valve -0.001 (sd 0.050) ~  cooler -0.003 (sd 0.003) ~
+  paired GNN - NodeMLP: pump -0.002 (sd 0.079) ~  accumulator +0.002 (sd 0.027) ~  valve +0.029 (sd 0.090) ~  cooler +0.004 (sd 0.003) A>B
+
+=== family: pooled R2 (mean over 3 seeds, all held-out graphs)
+  GB       pump 0.044  accumulator 0.550  valve 0.589  cooler 0.965
+  GNN      pump 0.147  accumulator 0.495  valve 0.574  cooler 0.962
+  NodeMLP  pump 0.170  accumulator 0.492  valve 0.558  cooler 0.957
+  per-fold R2 mean +- std over 27 (seed, fold) units
+  GB       pump -0.010+-0.469  accumulator 0.506+-0.258  valve 0.563+-0.142  cooler 0.966+-0.005
+  GNN      pump 0.105+-0.236  accumulator 0.442+-0.318  valve 0.568+-0.131  cooler 0.960+-0.012
+  NodeMLP  pump 0.125+-0.241  accumulator 0.442+-0.304  valve 0.533+-0.087  cooler 0.959+-0.007
+  paired GNN - GB: pump +0.114 (sd 0.280) ~  accumulator -0.064 (sd 0.084) ~  valve +0.005 (sd 0.063) ~  cooler -0.006 (sd 0.014) ~
+  paired GNN - NodeMLP: pump -0.021 (sd 0.102) ~  accumulator -0.001 (sd 0.029) ~  valve +0.035 (sd 0.146) ~  cooler +0.001 (sd 0.013) ~
+  per held-out family group (mean over seeds), R2 GB / GNN / NodeMLP
+   group 11: pump 0.06/0.09/0.13  accu 0.89/0.89/0.87  valv 0.69/0.68/0.47  cool 0.96/0.96/0.95
+   group 12: pump -0.11/0.28/0.23  accu 0.87/0.87/0.86  valv 0.60/0.59/0.58  cool 0.97/0.97/0.96
+   group 13: pump 0.33/0.27/0.25  accu 0.77/0.79/0.78  valv 0.61/0.56/0.62  cool 0.97/0.97/0.96
+   group 21: pump -0.14/-0.05/0.13  accu 0.46/0.37/0.36  valv 0.52/0.54/0.37  cool 0.96/0.96/0.95
+   group 22: pump 0.28/0.26/0.27  accu 0.46/0.38/0.39  valv 0.61/0.63/0.55  cool 0.96/0.95/0.95
+   group 23: pump 0.15/0.10/0.20  accu 0.36/0.34/0.32  valv 0.59/0.54/0.57  cool 0.96/0.96/0.96
+   group 31: pump -1.20/-0.45/-0.50  accu 0.26/0.11/0.13  valv 0.77/0.77/0.61  cool 0.97/0.94/0.97
+   group 32: pump 0.08/0.13/0.11  accu 0.27/0.04/0.06  valv 0.39/0.46/0.43  cool 0.97/0.97/0.97
+   group 33: pump 0.46/0.31/0.33  accu 0.21/0.17/0.21  valv 0.29/0.34/0.59  cool 0.97/0.96/0.96
+
+=== ZeMA (mean over 3 seeds; Macro-F1 / Spearman / AUC, all cycles)
+ alignment pooled
+  GB      
+    pump F1 0.47 (nofid 0.82, diff -0.34 sd 0.02 A<B) rho 0.66/0.87 AUC 0.86/1.00
+    accu F1 0.23 (nofid 0.17, diff +0.06 sd 0.02 A>B) rho 0.85/0.45 AUC 0.86/0.61
+    valv F1 0.27 (nofid 0.34, diff -0.07 sd 0.01 A<B) rho 0.89/0.86 AUC 1.00/1.00
+    cool F1 0.55 (nofid 0.55, diff -0.00 sd 0.00 A<B) rho 0.94/0.94 AUC 1.00/1.00
+  GNN     
+    pump F1 0.53 (nofid 0.76, diff -0.23 sd 0.02 A<B) rho 0.74/0.84 AUC 0.93/0.99
+    accu F1 0.19 (nofid 0.29, diff -0.10 sd 0.02 A<B) rho 0.79/0.49 AUC 0.87/0.71
+    valv F1 0.32 (nofid 0.26, diff +0.05 sd 0.01 A>B) rho 0.92/0.93 AUC 1.00/1.00
+    cool F1 0.55 (nofid 0.55, diff +0.00 sd 0.01 ~) rho 0.94/0.94 AUC 1.00/1.00
+  NodeMLP 
+    pump F1 0.49 (nofid 0.53, diff -0.04 sd 0.08 ~) rho 0.72/0.72 AUC 0.92/0.92
+    accu F1 0.15 (nofid 0.29, diff -0.14 sd 0.02 A<B) rho 0.55/0.49 AUC 0.69/0.69
+    valv F1 0.35 (nofid 0.35, diff -0.00 sd 0.04 ~) rho 0.86/0.93 AUC 1.00/1.00
+    cool F1 0.55 (nofid 0.55, diff -0.00 sd 0.00 A<B) rho 0.94/0.94 AUC 1.00/1.00
+ alignment per-condition
+  GB      
+    pump F1 0.45 (nofid 0.84, diff -0.38 sd 0.06 A<B) rho 0.81/0.87 AUC 0.96/1.00
+    accu F1 0.20 (nofid 0.19, diff +0.01 sd 0.02 ~) rho 0.91/0.83 AUC 0.93/0.91
+    valv F1 0.37 (nofid 0.37, diff +0.00 sd 0.00 ~) rho 0.89/0.86 AUC 1.00/1.00
+  GNN     
+    pump F1 0.40 (nofid 0.78, diff -0.38 sd 0.03 A<B) rho 0.85/0.84 AUC 0.99/0.99
+    accu F1 0.16 (nofid 0.22, diff -0.07 sd 0.04 A<B) rho 0.82/0.59 AUC 0.89/0.79
+    valv F1 0.37 (nofid 0.36, diff +0.01 sd 0.00 A>B) rho 0.92/0.93 AUC 1.00/1.00
+  NodeMLP 
+    pump F1 0.37 (nofid 0.59, diff -0.22 sd 0.10 A<B) rho 0.85/0.85 AUC 0.99/0.99
+    accu F1 0.14 (nofid 0.20, diff -0.07 sd 0.01 A<B) rho 0.58/0.54 AUC 0.71/0.73
+    valv F1 0.37 (nofid 0.37, diff -0.00 sd 0.00 ~) rho 0.86/0.93 AUC 1.00/1.00

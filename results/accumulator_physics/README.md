@@ -48,6 +48,9 @@
 | E14 | `generator_v1/` (`gen_v1.py`, `gen_v11.py`, `check_v1.py`) | 회로 생성기 v1/v1.1: 사양을 바꾼 ZeMA형 회로 40개, 고장 심각도 물리량 라벨 |
 | E16 | `generator_v2/` (`gen_v2.py`, `simv2.py`, `smoke_v2.py`) + `modelica/HydCycle.mo`의 `GenBase/GenDual/GenBranch/GenSeries`, `build_v2.mos` | 회로 생성기 v2: 구조 4종 × 20 = 회로 80개, 부품 4개 고장(냉각기 열 회로 포함), 회로 그래프, 시운전 정상 사이클 |
 | E17 | `e17_full_methodology/` (`common.py`, `tabular.py`, `rescore_percond.py`, `nn.py`, `summarize.py`, `select_by_sim.py`, `nn_5fold.py`) | 방법론 전체 실행: 시뮬레이션 학습 → ZeMA 정상 20개로 적응 → ZeMA 고장 한 번 채점. Ridge/RF/GB, 1D-CNN, GNN vs NodeMLP |
+| E18 | `generator_v3/` (`compose.py`, `sample_v3.py`, `HydV3.mo`, `topologies.json`) | 회로 생성기 v3: 구조 40개 × 회로 5개, 축압기·분기 여러 개, 충실도 무작위화 |
+| E19 | `e19_structure_generalization/` (`features_v3.py`, `run_v3.py`, `run_par.py`, `judge.py`) | 구조 일반화: 회로 빼기 / 구조 계열 빼기 / ZeMA, GB vs GNN vs NodeMLP |
+| E19b | `e19_structure_generalization/` (`temp_align.py`, `judge_temp.py`, `pred_zema.py`, `score3.py`) | **온도 조건부 정상 기준 정렬** (최종 Scenario 1 방법). 정리: `final/README_KO.md` |
 
 - `modelica/` 실행 환경: OpenModelica 1.27.1 + OpenHydraulics. 빌드는 ASCII 경로 폴더에서 해야 합니다(환경변수 `OM_WORK`). 스크립트 경로는 `HYD_SIM_DIR`(modelica 폴더), `HYD_DATA_DIR`(hyd.npz 등이 있는 work 폴더) 환경변수로 지정합니다.
 - E16/E17: 시뮬레이션 데이터(`sim_v2.npz` 약 870 MB, `sim_v2_commissioning.npz` 약 87 MB)는 올리지 않았습니다. `gen_v2.py`로 다시 만들고(실행 명령은 `experiments/E16_E17_generator_v2_full_methodology.md`), 위치는 `HYD_SIM_DATA`로 지정합니다. E17의 1D-CNN·GNN은 PyTorch(CPU)가 필요합니다.
@@ -104,6 +107,9 @@
 ## 문서
 | 파일 | 내용 |
 |---|---|
+| **`final/README_KO.md`** | **최종 정리: Scenario 1 방법, PoC 결과, 재현 방법** |
+| **`final/SCENARIO1_REPORT_SECTION_KO.md`** | **최종 보고서 2.2절(Scenario 1)과 3절(PoC) 본문** |
+| `e19_structure_generalization/` | E19·E19b 명세, 결과, 판정 출력, 결과 JSON |
 | **`RESEARCH_PLAN_KO.md`** | **앞으로의 연구 계획: 시뮬레이션 사전학습 + 정상 데이터 적응, 평가 설계, 데이터 계획, 할 일** |
 | `METHOD_REVIEW_KO.md` | 팀원 방법론(CNN–GNN–Physics Loss)을 실험 근거로 평가 |
 | `TEAM_SUMMARY_KO.md` | 수업 방법론 기본 모델(E13) 쉬운 정리 |

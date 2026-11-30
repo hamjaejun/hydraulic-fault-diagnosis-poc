@@ -3,3 +3,10 @@ work/
 *.npz
 *.npy
 *.zip
+
+# E19 parallel job outputs and archives
+jobs/
+jobs_test/
+*.tgz
+# generator v3 simulated data folders
+generator_v3/data*/
